@@ -1,0 +1,49 @@
+city: rome
+country: italy
+currency: EUR
+data_root: italy/lazio/rome
+base_url: https://data.insideairbnb.com/italy/lazio/rome
+
+snapshots:
+  - "2025-09-14"
+  - "2025-12-16"
+  - "2026-03-24"
+  - "2026-06-20"
+
+sampling:
+  listing_ids_file: data/samples/listing_ids.csv
+  review_ids_file: data/samples/review_ids.csv
+  analysis_areas_file: data/samples/analysis_areas.csv
+  listings_per_snapshot: 1000
+  calendar_rows_per_snapshot: 365000
+  reviews_max_per_snapshot: 5000
+  llm_sample_size: 1000
+  manual_label_size: 100
+
+expected_checks:
+  room_type_counts:
+    Entire home/apt: 875
+    Private room: 125
+  zero_review_listings_by_snapshot:
+    "2025-09-14": 50
+    "2025-12-16": 30
+    "2026-03-24": 25
+    "2026-06-20": 25
+  missing_price_last_snapshot: 20
+  analysis_area_count: 8
+  listings_per_area_min: 120
+  listings_per_area_max: 130
+
+qa:
+  minimum_nights_max: 365
+
+kpi:
+  area_column: analysis_area
+
+llm:
+  provider: gemini
+  api_key_env: GEMINI_API_KEY
+  sample_size: 1000
+  cache_file: data/processed/llm_cache.jsonl
+
+seed: 42

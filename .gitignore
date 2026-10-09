@@ -1,0 +1,25 @@
+# Virtual environment
+.venv/
+
+# Secrets
+.env
+*.key
+
+# Raw data
+data/raw/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
