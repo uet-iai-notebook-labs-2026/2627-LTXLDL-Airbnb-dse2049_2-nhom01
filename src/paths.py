@@ -62,6 +62,10 @@ class ProjectPaths:
         return self.data_dir / "processed"
 
     @property
+    def subset_dir(self) -> Path:
+        return self.processed_dir / "subset"
+
+    @property
     def figures_dir(self) -> Path:
         return self.root / "figures"
 
@@ -209,6 +213,18 @@ class ProjectPaths:
     # Processed files
     # ------------------------------------------------------------------
 
+    def subset_listings_file(self, snapshot: str) -> Path:
+        snapshot = self.validate_snapshot(snapshot)
+        return self.subset_dir / f"listings_{snapshot}.csv.gz"
+
+    def subset_calendar_file(self, snapshot: str) -> Path:
+        snapshot = self.validate_snapshot(snapshot)
+        return self.subset_dir / f"calendar_{snapshot}.csv.gz"
+
+    @property
+    def subset_reviews_file(self) -> Path:
+        return self.subset_dir / "reviews.csv.gz"
+
     def processed_listings_file(self, snapshot: str) -> Path:
         snapshot = self.validate_snapshot(snapshot)
         return self.processed_dir / f"listings_{snapshot}.csv.gz"
@@ -282,6 +298,7 @@ class ProjectPaths:
         directories = (
             self.raw_snapshots_dir,
             self.processed_dir,
+            self.subset_dir,
             self.spatial_figures_dir,
             self.temporal_figures_dir,
             self.llm_figures_dir,
