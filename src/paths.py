@@ -221,9 +221,9 @@ class ProjectPaths:
         snapshot = self.validate_snapshot(snapshot)
         return self.subset_dir / f"calendar_{snapshot}.csv.gz"
 
-    @property
-    def subset_reviews_file(self) -> Path:
-        return self.subset_dir / "reviews.csv.gz"
+    def subset_reviews_file(self, snapshot: str) -> Path:
+        snapshot = self.validate_snapshot(snapshot)
+        return self.subset_dir / f"reviews_{snapshot}.csv.gz"
 
     def processed_listings_file(self, snapshot: str) -> Path:
         snapshot = self.validate_snapshot(snapshot)
@@ -233,9 +233,9 @@ class ProjectPaths:
         snapshot = self.validate_snapshot(snapshot)
         return self.processed_dir / f"calendar_{snapshot}.csv.gz"
 
-    @property
-    def processed_reviews_file(self) -> Path:
-        return self.processed_dir / "reviews.csv.gz"
+    def processed_reviews_file(self, snapshot: str) -> Path:
+        snapshot = self.validate_snapshot(snapshot)
+        return self.processed_dir / f"reviews_{snapshot}.csv.gz"
 
     @property
     def baseline_predictions_file(self) -> Path:
