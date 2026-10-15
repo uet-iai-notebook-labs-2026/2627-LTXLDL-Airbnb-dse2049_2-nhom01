@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -66,19 +67,20 @@ class RawSchemaTests(unittest.TestCase):
 
     def _write_manifest(self, *, city: str = "rome") -> None:
         files = []
-        for resource, filename, url_path in (
-            ("listings", "listings.csv.gz", "data/listings.csv.gz"),
-            ("calendar", "calendar.csv.gz", "data/calendar.csv.gz"),
-            ("reviews", "reviews.csv.gz", "data/reviews.csv.gz"),
-            ("neighbourhoods", "neighbourhoods.geojson", "visualisations/neighbourhoods.geojson"),
-        ):
-            path = self.paths.raw_snapshot_file(SNAPSHOT, resource)
-            files.append({
-                "snapshot": SNAPSHOT,
-                "filename": filename,
-                "url": f"{BASE_URL}/{SNAPSHOT}/{url_path}",
-                "path": str(path.relative_to(self.paths.root)),
-            })
+        for snapshot in self.config["snapshots"]:
+            for resource, filename, url_path in (
+                ("listings", "listings.csv.gz", "data/listings.csv.gz"),
+                ("calendar", "calendar.csv.gz", "data/calendar.csv.gz"),
+                ("reviews", "reviews.csv.gz", "data/reviews.csv.gz"),
+                ("neighbourhoods", "neighbourhoods.geojson", "visualisations/neighbourhoods.geojson"),
+            ):
+                path = self.paths.raw_snapshot_file(snapshot, resource)
+                files.append({
+                    "snapshot": snapshot,
+                    "filename": filename,
+                    "url": f"{BASE_URL}/{snapshot}/{url_path}",
+                    "path": str(path.relative_to(self.paths.root)),
+                })
         self.paths.download_manifest_file.write_text(
             json.dumps({
                 "city": city,
@@ -94,6 +96,29 @@ class RawSchemaTests(unittest.TestCase):
         self.assertEqual(counts[SNAPSHOT]["calendar"], 1)
         self.assertEqual(counts[SNAPSHOT]["reviews"], 1)
         self.assertEqual(counts[SNAPSHOT]["neighbourhoods"], 1)
+
+    def test_earlier_listing_snapshot_can_omit_price_column(self) -> None:
+        latest = "2026-06-20"
+        self.paths.raw_snapshot_dir(latest).mkdir()
+        for resource in ("listings", "calendar", "reviews", "neighbourhoods"):
+            shutil.copyfile(self.paths.raw_snapshot_file(SNAPSHOT, resource),
+                            self.paths.raw_snapshot_file(latest, resource))
+        # Latest is chronological, even when config order is reversed.
+        self.config["snapshots"] = [latest, SNAPSHOT]
+        self._write_manifest()
+        self._write_csv(self.paths.raw_listings_file(SNAPSHOT),
+                        ["id", "room_type", "number_of_reviews", "latitude", "longitude"],
+                        [["123", "Private room", "1", "41.89", "12.49"]])
+        counts = run(self.config, self.paths)
+        self.assertEqual(counts[SNAPSHOT]["listings"], 1)
+        self.assertEqual(counts[latest]["listings"], 1)
+
+    def test_latest_listing_snapshot_must_have_price_column(self) -> None:
+        self._write_csv(self.paths.raw_listings_file(SNAPSHOT),
+                        ["id", "room_type", "number_of_reviews", "latitude", "longitude"],
+                        [["123", "Private room", "1", "41.89", "12.49"]])
+        with self.assertRaisesRegex(RawValidationError, "listings.*price"):
+            run(self.config, self.paths)
 
     def test_raw_log_identifies_source_counts_without_dumping_a_dictionary(self) -> None:
         with self.assertLogs("src.validate_raw", level="INFO") as messages:

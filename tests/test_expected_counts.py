@@ -18,10 +18,12 @@ class ExpectedCountsTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.config = load_config("configs/rome.yaml")
         cls.listing_ids = pd.read_csv(
-            PATHS.listing_ids_file, dtype=str, keep_default_na=False
+            PATHS.root / cls.config["sampling"]["listing_ids_file"],
+            dtype=str, keep_default_na=False
         )
         cls.review_ids = pd.read_csv(
-            PATHS.review_ids_file, dtype=str, keep_default_na=False
+            PATHS.root / cls.config["sampling"]["review_ids_file"],
+            dtype=str, keep_default_na=False
         )
 
     def test_instructor_id_files_and_flags(self) -> None:
@@ -83,6 +85,8 @@ class ExpectedCountsTests(unittest.TestCase):
                     path, dtype=str, keep_default_na=False, chunksize=100_000
                 ):
                     row_count += len(chunk)
+                    self.assertNotIn("price", chunk.columns)
+                    self.assertNotIn("adjusted_price", chunk.columns)
                     self.assertTrue(set(chunk["listing_id"]).issubset(expected_ids))
                     self.assertEqual(set(chunk["snapshot"]), {snapshot})
                 self.assertEqual(row_count, expected_rows)

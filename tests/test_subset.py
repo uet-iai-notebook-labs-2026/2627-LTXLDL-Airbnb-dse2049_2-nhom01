@@ -33,6 +33,8 @@ class SubsetTests(unittest.TestCase):
         self.config = {
             "snapshots": SNAPSHOTS,
             "sampling": {
+                "listing_ids_file": "data/samples/listing_ids.csv",
+                "review_ids_file": "data/samples/review_ids.csv",
                 "listings_per_snapshot": 2,
                 "calendar_rows_per_snapshot": 4,
                 "reviews_max_per_snapshot": 2,
@@ -71,6 +73,7 @@ class SubsetTests(unittest.TestCase):
             })
             if snapshot == SNAPSHOTS[0]:
                 calendar["price"] = "$50.00"
+                calendar["adjusted_price"] = "$45.00"
             calendar.to_csv(
                 self.paths.raw_calendar_file(snapshot), index=False, compression="gzip"
             )
@@ -102,7 +105,8 @@ class SubsetTests(unittest.TestCase):
             self.assertEqual(len(calendar), 4)
             self.assertEqual(set(calendar["listing_id"]), set(LISTING_IDS))
             self.assertEqual(set(calendar["snapshot"]), {snapshot})
-            self.assertEqual("price" in calendar, snapshot == SNAPSHOTS[0])
+            self.assertNotIn("price", calendar)
+            self.assertNotIn("adjusted_price", calendar)
             self.assertNotIn("unused_source_column", calendar)
 
             reviews = pd.read_csv(
@@ -120,6 +124,21 @@ class SubsetTests(unittest.TestCase):
 
         self.assertEqual(len(list(self.paths.subset_dir.glob("*.csv.gz"))), 6)
 
+    def test_id_file_paths_follow_config_instead_of_default_paths(self) -> None:
+        custom_dir = self.paths.root / "custom assignments"
+        custom_dir.mkdir()
+        self.paths.listing_ids_file.replace(custom_dir / "assigned_listings.csv")
+        self.paths.review_ids_file.replace(custom_dir / "assigned_reviews.csv")
+        self.config["sampling"]["listing_ids_file"] = "custom assignments/assigned_listings.csv"
+        self.config["sampling"]["review_ids_file"] = "custom assignments/assigned_reviews.csv"
+
+        subset.run(self.config, self.paths)
+        for snapshot in SNAPSHOTS:
+            listings = pd.read_csv(self.paths.subset_listings_file(snapshot), dtype=str)
+            reviews = pd.read_csv(self.paths.subset_reviews_file(snapshot), dtype=str)
+            self.assertEqual(set(listings["listing_id"]), set(LISTING_IDS))
+            self.assertEqual(set(reviews["review_id"]), set(REVIEW_IDS))
+
     def test_module_command_validates_raw_and_creates_twelve_snapshot_files(self) -> None:
         project_root = Path(__file__).resolve().parents[1]
         shutil.copytree(project_root / "src", self.paths.root / "src",
@@ -135,10 +154,13 @@ class SubsetTests(unittest.TestCase):
         manifest_records = []
         for snapshot in config["snapshots"]:
             self.paths.raw_snapshot_dir(snapshot).mkdir(exist_ok=True)
-            pd.DataFrame({
+            listings = pd.DataFrame({
                 "id": listing_ids, "room_type": "Private room", "price": "50.00",
                 "number_of_reviews": "1", "latitude": "41.89", "longitude": "12.49",
-            }).to_csv(self.paths.raw_listings_file(snapshot), index=False, compression="gzip")
+            })
+            if snapshot != max(config["snapshots"]):
+                listings = listings.drop(columns="price")
+            listings.to_csv(self.paths.raw_listings_file(snapshot), index=False, compression="gzip")
             pd.DataFrame({
                 "listing_id": listing_ids, "date": snapshot, "available": "t",
                 "minimum_nights": "1", "maximum_nights": "365",

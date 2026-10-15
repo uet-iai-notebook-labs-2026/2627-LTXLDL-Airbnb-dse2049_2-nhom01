@@ -8,10 +8,10 @@ import logging
 
 LOGGER = logging.getLogger(__name__)
 
-# Chỉ yêu cầu những cột cần thiết và có ở cả bốn snapshot.
+# Các cột bắt buộc ở mọi mốc; listings.price chỉ bắt buộc ở mốc cuối.
 REQUIRED_COLUMNS = {
     "listings": [
-        "id", "room_type", "price", "number_of_reviews", "latitude", "longitude"
+        "id", "room_type", "number_of_reviews", "latitude", "longitude"
     ],
     "calendar": [
         "listing_id", "date", "available", "minimum_nights", "maximum_nights"
@@ -92,7 +92,7 @@ def _check_manifest(config, paths):
                 )
 
 
-def _check_csv(path, snapshot, resource):
+def _check_csv(path, snapshot, resource, *, require_price=False):
     """Đọc từng dòng CSV gzip, kiểm tra cột và ID; trả về số dòng."""
     label = f"{snapshot} {resource}"
     _check_file(path, label)
@@ -107,7 +107,10 @@ def _check_csv(path, snapshot, resource):
             if len(header) != len(set(header)):
                 raise RawValidationError(f"{label}: tên cột bị trùng")
 
-            for column in REQUIRED_COLUMNS[resource]:
+            required_columns = list(REQUIRED_COLUMNS[resource])
+            if resource == "listings" and require_price:
+                required_columns.append("price")
+            for column in required_columns:
                 if column not in header:
                     raise RawValidationError(f"{label}: thiếu cột {column}")
 
@@ -181,13 +184,17 @@ def run(config, paths):
     """Kiểm tra từng snapshot raw và trả về số dòng của mỗi file."""
     _check_manifest(config, paths)
     summary = {}
+    last_snapshot = max(config["snapshots"])
 
     for snapshot in config["snapshots"]:
         counts = {}
         for resource in ["listings", "calendar", "reviews"]:
             path = paths.raw_snapshot_file(snapshot, resource)
             LOGGER.info("[RAW] %s | %s: đang kiểm tra...", snapshot, resource)
-            counts[resource] = _check_csv(path, snapshot, resource)
+            counts[resource] = _check_csv(
+                path, snapshot, resource,
+                require_price=(resource == "listings" and snapshot == last_snapshot),
+            )
             LOGGER.info("[RAW] %s | %s: %s dòng, hợp lệ",
                         snapshot, resource, f"{counts[resource]:,}")
 

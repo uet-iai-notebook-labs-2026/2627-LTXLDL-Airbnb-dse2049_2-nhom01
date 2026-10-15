@@ -9,7 +9,7 @@ import pandas as pd
 LOGGER = logging.getLogger(__name__)
 CHUNK_SIZE = 100_000
 CALENDAR_COLUMNS = {
-    "listing_id", "date", "available", "price", "adjusted_price",
+    "listing_id", "date", "available",
     "minimum_nights", "maximum_nights",
 }
 
@@ -17,13 +17,13 @@ CALENDAR_COLUMNS = {
 def _read_assignments(config, paths):
     """Read the fixed ID files as text and verify their assigned sizes."""
     listings = pd.read_csv(
-        paths.listing_ids_file,
+        paths.root / config["sampling"]["listing_ids_file"],
         usecols=["listing_id", "analysis_area"],
         dtype=str,
         keep_default_na=False,
     )
     reviews = pd.read_csv(
-        paths.review_ids_file,
+        paths.root / config["sampling"]["review_ids_file"],
         usecols=["review_id", "listing_id", "Mẫu LLM", "Nhãn tay"],
         dtype=str,
         keep_default_na=False,
