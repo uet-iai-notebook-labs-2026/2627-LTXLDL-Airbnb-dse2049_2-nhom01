@@ -3,7 +3,7 @@
 ## N2 đã làm
 
 - `validate_raw.py`: kiểm tra file raw, nguồn tải trong manifest, cột bắt buộc, ID và cấu trúc GeoJSON để phát hiện lỗi trước khi lọc.
-- `subset.py`: lọc listings theo `id`, calendar theo `listing_id`, reviews theo `id` của review; giữ đúng danh sách giảng viên cấp.
+- `subset.py`: đọc file ID theo đường dẫn trong config; lọc listings theo `id`, calendar theo `listing_id`, reviews theo `id` của review.
 - Đọc ID dạng chuỗi, gắn `analysis_area` và cờ mẫu từ danh sách cấp; calendar dùng `chunksize` và `usecols` để giảm RAM.
 - Reviews xuất riêng từng snapshot; kiểm tra toàn bộ tập ID, báo lỗi nếu thiếu, thừa hoặc trùng trong cùng mốc. Cùng review ID ở các mốc khác nhau vẫn được giữ.
 
@@ -31,8 +31,12 @@ Lệnh kiểm tra toàn bộ raw rồi tạo 12 file subset. Log `[RAW]` ghi s�
 
 ## Kết quả và lưu ý
 
-- Lần kiểm tra ngày 15/10/2026: **26 test đạt**, gồm kiểm tra lệnh chạy ngắn và đối chiếu subset thật. Các kiểm tra tập ID, mã vùng, room type 875/125, zero-review 50/30/25/25 và 8 vùng đều đạt.
-- Chỉ dùng giá mốc cuối `2026-06-20` cho phân tích; mốc này có 20 listing thiếu giá. Giá thiếu ở mốc trước và calendar thiếu giá được giữ nguyên.
-- Chạy test từ thư mục gốc:
+- Kiểm tra ngày 15/10/2026: lệnh tạo subset đã chạy lại thành công trên raw thật; mỗi mốc có 1.000 listings, 365.000 dòng calendar và 5.000 reviews. **29 test đạt**.
+- Test gồm: `test_raw_schema.py` kiểm tra raw; `test_subset.py` thử lọc bằng dữ liệu nhỏ và chạy lệnh; `test_expected_counts.py` đối chiếu subset thật. Không có test trùng tên hoặc chép nguyên nội dung.
+- Listings chỉ bắt buộc có cột `price` ở mốc cuối `2026-06-20`; chỉ dùng giá mốc này cho phân tích, giữ nguyên 20 giá trị thiếu. Calendar subset bỏ cả `price` và `adjusted_price`; raw giữ nguyên.
+
+Chạy toàn bộ test từ thư mục gốc, sau khi tạo subset:
+
+```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p 'test_*.py' -v
-(cần tạo subset trước).
+```
