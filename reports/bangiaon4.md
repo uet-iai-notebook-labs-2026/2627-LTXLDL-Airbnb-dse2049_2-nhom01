@@ -57,7 +57,7 @@ Tham số LLM có giá trị mặc định trong `DEFAULT_SETTINGS` của `src/l
 ## Kết quả kiểm tra (25/10/2026)
 
 - Test của N4 dùng session Gemini giả, không gọi mạng: hết quota (429) và Gemini quá tải (503/timeout) đều dừng gọn, giữ kết quả đã có và báo lỗi để chạy tiếp.
-- Baseline trên 1.000 review thật (đọc từ subset): 839 positive, 147 mixed, 14 negative; 998 `en`.
+- Baseline trên 1.000 review thật (đọc từ subset): 839 positive, 151 mixed, 10 negative; 998 `en` (sau khi sửa lỗi cụm “a bit”/“only problem” bị cộng hai lần với từ chê, 4 review từ negative về mixed).
 - Gemini thật (`gemini-3.8-flash`): đã có 653/1.000 review trong cache trên máy N4, 0 review lỗi định dạng; phần còn lại chạy tiếp khi server Google hết quá tải.
 - Đã đối chiếu với `reviews_<snapshot>.csv.gz` trên nhánh `n3-qa`: `comments_clean` của N3 cho text giống hệt bản subset (0/5.000 khác), nên cache dùng lại được sau khi merge QA.
 - `src.evaluate` hiện dừng có chủ đích với lỗi “100 chưa gán sentiment” cho đến khi nhóm gán xong nhãn tay.

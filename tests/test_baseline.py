@@ -72,6 +72,12 @@ class PredictReviewTests(unittest.TestCase):
         self.assertEqual(result["sentiment"], "mixed")
         self.assertIn("noise", result["negative_aspects"].split("|"))
 
+    def test_mild_complaint_cue_is_not_counted_twice(self) -> None:
+        for text in ("Great location but a bit noisy at night.",
+                     "Had a fabulous stay, the only problem was the AC unit in the bedroom."):
+            with self.subTest(text=text):
+                self.assertEqual(baseline.predict_review(text)["sentiment"], "mixed")
+
     def test_dominant_complaints_are_negative(self) -> None:
         result = baseline.predict_review("Dirty bathroom, broken shower and a rude host. Terrible.")
         self.assertEqual(result["sentiment"], "negative")

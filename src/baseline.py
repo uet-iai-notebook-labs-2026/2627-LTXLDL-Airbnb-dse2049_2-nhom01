@@ -119,8 +119,10 @@ def _clause_score(clause):
                 positive += weight / 2
             else:
                 negative += weight
+    # A cue such as "a bit" or "only problem" marks the clause as a drawback; it must not
+    # add to a complaint word in the same clause ("a bit noisy" is one mild complaint).
     if DRAWBACK_CUES.search(clause):
-        negative += 1.0
+        negative = max(negative, 1.0)
     return positive, negative
 
 
