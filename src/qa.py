@@ -23,9 +23,14 @@ DROP_LISTING_COLUMNS = [
     "host_thumbnail_url", "host_picture_url", "picture_url",
 ]
 DROP_REVIEW_COLUMNS = ["reviewer_name"]
-HTML_TAG = re.compile(r"<[^>]*>")
+HTML_TAG = re.compile(
+    r"</?[A-Za-z][A-Za-z0-9]*"
+    r"(?:\s+[A-Za-z_:-]+=(?:\"[^\"]*\"|'[^']*'|[^\s\"'<>]+))*\s*/?>"
+)
 WHITESPACE = re.compile(r"\s+")
-PRICE_FORMAT = r"[0-9]+(\.[0-9]+)?"
+PRICE_FORMAT = r"-?[0-9]+(\.[0-9]+)?"
+BLANK_NUMBER = "ô rỗng: NaN, không gắn cờ; ô có giá trị không đọc được: NaN, gắn cờ flag_bad_number"
+BLANK_DATE = "ô rỗng: giữ rỗng, không gắn cờ; ô sai định dạng ISO: giữ nguyên, gắn cờ flag_bad_date"
 COLUMN_NOTES = {
     "listings": {
         "snapshot": ("Ngày chụp dữ liệu (ISO)", "không thiếu"),
@@ -33,17 +38,19 @@ COLUMN_NOTES = {
         "analysis_area": ("Vùng A01-A08 do giảng viên cấp", "không thiếu"),
         "neighbourhood_cleansed": ("Khu vực của chỗ ở, đã bỏ khoảng trắng thừa", "giữ nguyên"),
         "room_type": ("Loại phòng, đã bỏ khoảng trắng thừa", "giữ nguyên"),
-        "price_raw": ("Giá gốc từ nguồn (có ký hiệu tiền tệ)", "giữ nguyên, rỗng nếu nguồn rỗng"),
-        "price": ("Giá mỗi đêm sau khi ép kiểu, đơn vị EUR", "NaN, gắn cờ flag_missing_price"),
-        "minimum_nights": ("Số đêm tối thiểu", "giữ NaN, gắn cờ flag_bad_number"),
-        "maximum_nights": ("Số đêm tối đa", "giữ NaN, gắn cờ flag_bad_number"),
-        "number_of_reviews": ("Tổng số đánh giá", "giữ NaN, gắn cờ flag_bad_number"),
-        "last_scraped": ("Ngày cào listing (ISO)", "giữ nguyên, gắn cờ flag_bad_date"),
-        "flag_missing_price": ("True nếu thiếu hoặc không đọc được giá", "không thiếu"),
-        "flag_price_outlier": ("True nếu giá <= 0 hoặc vượt ngưỡng price_max_eur", "không thiếu"),
+        "price_raw": ("Giá gốc từ nguồn (có ký hiệu tiền tệ)",
+                      "giữ nguyên; rỗng nếu nguồn rỗng hoặc snapshot không có cột price"),
+        "price": ("Giá mỗi đêm sau khi ép kiểu, đơn vị EUR; giữ dấu âm nếu nguồn có",
+                  "ô rỗng hoặc không đọc được: NaN, gắn cờ flag_missing_price"),
+        "minimum_nights": ("Số đêm tối thiểu", BLANK_NUMBER),
+        "maximum_nights": ("Số đêm tối đa", BLANK_NUMBER),
+        "number_of_reviews": ("Tổng số đánh giá", BLANK_NUMBER),
+        "last_scraped": ("Ngày cào listing (ISO)", BLANK_DATE),
+        "flag_missing_price": ("True nếu thiếu cột price, ô rỗng hoặc không đọc được giá", "không thiếu"),
+        "flag_price_outlier": ("True nếu giá <= 0 (kể cả giá âm) hoặc vượt ngưỡng price_max_eur", "không thiếu"),
         "flag_minnights_outlier": ("True nếu minimum_nights vượt qa.minimum_nights_max", "không thiếu"),
-        "flag_bad_number": ("True nếu một cột số không đọc được", "không thiếu"),
-        "flag_bad_date": ("True nếu last_scraped không đúng định dạng ISO", "không thiếu"),
+        "flag_bad_number": ("True nếu một ô số có giá trị nhưng không đọc được (ô rỗng không tính)", "không thiếu"),
+        "flag_bad_date": ("True nếu last_scraped có giá trị nhưng không đúng ISO (ô rỗng không tính)", "không thiếu"),
         "flag_last_scraped_offset": ("True nếu last_scraped lệch ngày chụp quá 7 ngày", "không thiếu"),
         "flag_room_type_unknown": ("True nếu room_type ngoài danh sách đã biết", "không thiếu"),
         "flag_duplicate": ("True nếu trùng (snapshot, listing_id) với dòng trước", "không thiếu"),
@@ -52,14 +59,14 @@ COLUMN_NOTES = {
     "calendar": {
         "snapshot": ("Ngày chụp dữ liệu (ISO)", "không thiếu"),
         "listing_id": ("Mã chỗ ở", "không thiếu"),
-        "date": ("Ngày trong lịch (ISO)", "giữ nguyên, gắn cờ flag_bad_date"),
-        "available": ("True nếu ngày còn trống", "NaN, gắn cờ flag_bad_available"),
-        "minimum_nights": ("Số đêm tối thiểu của ngày đó", "giữ NaN, gắn cờ flag_bad_number"),
-        "maximum_nights": ("Số đêm tối đa của ngày đó", "giữ NaN, gắn cờ flag_bad_number"),
-        "flag_bad_date": ("True nếu date không đúng định dạng ISO", "không thiếu"),
+        "date": ("Ngày trong lịch (ISO)", BLANK_DATE),
+        "available": ("True nếu ngày còn trống", "ô rỗng hoặc khác t/f: NaN, gắn cờ flag_bad_available"),
+        "minimum_nights": ("Số đêm tối thiểu của ngày đó", BLANK_NUMBER),
+        "maximum_nights": ("Số đêm tối đa của ngày đó", BLANK_NUMBER),
+        "flag_bad_date": ("True nếu date có giá trị nhưng không đúng ISO (ô rỗng không tính)", "không thiếu"),
         "flag_date_outside_window": ("True nếu date nằm ngoài 365 ngày kể từ ngày chụp", "không thiếu"),
-        "flag_bad_available": ("True nếu available không phải t hoặc f", "không thiếu"),
-        "flag_bad_number": ("True nếu một cột số không đọc được", "không thiếu"),
+        "flag_bad_available": ("True nếu available không phải t hoặc f (kể cả ô rỗng)", "không thiếu"),
+        "flag_bad_number": ("True nếu một ô số có giá trị nhưng không đọc được (ô rỗng không tính)", "không thiếu"),
         "flag_minnights_outlier": ("True nếu minimum_nights vượt qa.minimum_nights_max", "không thiếu"),
         "flag_duplicate": ("True nếu trùng (snapshot, listing_id, date) với dòng trước", "không thiếu"),
     },
@@ -67,14 +74,14 @@ COLUMN_NOTES = {
         "snapshot": ("Ngày chụp dữ liệu (ISO)", "không thiếu"),
         "review_id": ("Mã đánh giá", "không thiếu"),
         "listing_id": ("Mã chỗ ở được đánh giá", "không thiếu"),
-        "date": ("Ngày đánh giá (ISO)", "giữ nguyên, gắn cờ flag_bad_date"),
+        "date": ("Ngày đánh giá (ISO)", BLANK_DATE),
         "reviewer_id": ("Mã người đánh giá", "giữ nguyên"),
         "comments_raw": ("Nội dung gốc từ nguồn", "giữ nguyên"),
         "comments_clean": ("Nội dung đã bỏ thẻ HTML và khoảng trắng thừa; giữ ngôn ngữ, emoji, dấu câu", "rỗng nếu nội dung gốc rỗng"),
         "Mẫu LLM": ("x nếu thuộc 1.000 review chạy LLM (do giảng viên cấp)", "rỗng nếu không thuộc mẫu"),
         "Nhãn tay": ("x nếu thuộc 100 review gán nhãn tay (do giảng viên cấp)", "rỗng nếu không thuộc mẫu"),
         "flag_empty_comment": ("True nếu comments_clean rỗng", "không thiếu"),
-        "flag_bad_date": ("True nếu date không đúng định dạng ISO", "không thiếu"),
+        "flag_bad_date": ("True nếu date có giá trị nhưng không đúng ISO (ô rỗng không tính)", "không thiếu"),
         "flag_duplicate": ("True nếu trùng review_id với dòng trước trong cùng snapshot", "không thiếu"),
         "flag_orphan_listing": ("True nếu listing_id không có trong listings cùng snapshot", "không thiếu"),
         "flag_repeated_in_other_snapshot": ("True nếu review_id cũng xuất hiện ở snapshot khác", "không thiếu"),
@@ -99,7 +106,7 @@ TABLE_NOTES = {
     ),
 }
 def clean_comment(text):
-    """Remove HTML tags and extra whitespace; keep language, case, emoji and punctuation."""
+    """Remove real HTML tags and extra whitespace; keep text such as "<3", language, case and emoji."""
     text = HTML_TAG.sub(" ", text)
     text = html.unescape(text)
     return WHITESPACE.sub(" ", text).strip()
@@ -159,8 +166,17 @@ def _to_date(series):
     date = pd.to_datetime(series, format="%Y-%m-%d", errors="coerce")
     bad = date.isna() & series.str.strip().ne("")
     return date, bad
-def _qa_listings(frame, snapshot, config, report, changes):
+def _qa_listings(frame, snapshot, config, report, changes, require_price=True):
     """Fix types and categories of one listings snapshot, then add the flag columns."""
+    if "price" not in frame.columns:
+        if require_price:
+            raise ValueError(f"Snapshot {snapshot}: listings thiếu cột price, không tính được KPI giá.")
+        LOGGER.warning("[QA] %s | listings không có cột price; coi mọi dòng là thiếu giá.", snapshot)
+        frame = frame.assign(price="")
+        _add_rule(report, snapshot, "listings", "price_column_absent", "price",
+                  "snapshot không có cột price",
+                  "tạo price_raw rỗng và price NaN, gắn cờ flag_missing_price cho mọi dòng",
+                  "Snapshot cũ được phép thiếu cột giá; vẫn QA các cột khác", len(frame))
     dropped = [c for c in DROP_LISTING_COLUMNS if c in frame.columns]
     _add_rule(report, snapshot, "listings", "drop_columns", ",".join(dropped),
               "cột chứa thông tin cá nhân của chủ nhà hoặc đường dẫn ảnh",
@@ -172,14 +188,14 @@ def _qa_listings(frame, snapshot, config, report, changes):
     price_max = config["qa"].get("price_max_eur", PRICE_MAX_EUR)
     nights_max = config["qa"]["minimum_nights_max"]
     raw_price = frame["price"]
-    digits = raw_price.str.replace(r"[^0-9.]", "", regex=True)
+    digits = raw_price.str.replace(r"[^0-9.\-]", "", regex=True)
     price = pd.to_numeric(digits.replace("", pd.NA), errors="coerce")
     frame.insert(frame.columns.get_loc("price"), "price_raw", raw_price)
     frame["price"] = price
     with_symbol = raw_price.ne("") & ~raw_price.str.fullmatch(PRICE_FORMAT)
     _add_rule(report, snapshot, "listings", "price_format", "price",
               "price_raw có ký hiệu tiền tệ hoặc dấu phân cách nghìn",
-              "chuyển thành số vào price, giữ price_raw",
+              "chuyển thành số vào price (giữ dấu âm), giữ price_raw",
               "Giá nguồn là chuỗi như $1,200.00 nên không tính được",
               with_symbol.sum())
     missing_price = price.isna()
@@ -346,6 +362,7 @@ def _qa_calendar(frame, snapshot, config, report, changes):
               "Hơn một năm tối thiểu thì ngày đó gần như không thể đặt",
               nights_outlier.sum(), "tỷ lệ ngày còn trống",
               available.astype("float").mean(), available[~nights_outlier].astype("float").mean())
+
     duplicate = frame.duplicated(["snapshot", "listing_id", "date"], keep="first")
     frame["flag_duplicate"] = duplicate
     _add_rule(report, snapshot, "calendar", "duplicate_key", "snapshot,listing_id,date",
@@ -405,6 +422,7 @@ def _cross_check_reviews(frames, snapshots, report):
     versions = pd.concat(
         [frames[snapshot][["review_id", "comments_raw"]] for snapshot in snapshots]
     ).drop_duplicates().groupby("review_id").size()
+
     for snapshot in snapshots:
         frame = frames[snapshot]
         repeated = frame["review_id"].map(appearances) > 1
@@ -421,6 +439,7 @@ def _cross_check_reviews(frames, snapshots, report):
                   "gắn cờ flag_comment_changed, giữ nguyên",
                   "Nội dung đổi giữa các snapshot là bất thường và cần kiểm tra",
                   changed.sum())
+
 def _describe_dtype(dtype):
     """Return the short type name used in the data dictionary."""
     name = str(dtype)
@@ -431,7 +450,25 @@ def _describe_dtype(dtype):
     if name.startswith("float"):
         return "float64"
     return "string"
-def _write_data_dictionary(output_path, schemas, snapshots):
+def _describe_column_counts(columns, snapshots):
+    """Describe how many columns a table has in each snapshot and which ones are not shared."""
+    counts = {snapshot: len(columns[snapshot]) for snapshot in snapshots}
+    if len(set(counts.values())) == 1:
+        return [f"- Số cột: {counts[snapshots[-1]]} (giống nhau ở mọi snapshot)"]
+    lines = [
+        "- Số cột theo snapshot: "
+        + ", ".join(f"{snapshot}: {count}" for snapshot, count in counts.items()),
+        f"- Bảng cột bên dưới theo snapshot mới nhất ({snapshots[-1]}).",
+    ]
+    shared = set.intersection(*(set(columns[snapshot]) for snapshot in snapshots))
+    seen = []
+    for snapshot in snapshots:
+        seen += [column for column in columns[snapshot] if column not in shared and column not in seen]
+    for column in seen:
+        present = [snapshot for snapshot in snapshots if column in columns[snapshot]]
+        lines.append(f"  - `{column}` chỉ có ở: {', '.join(present)}")
+    return lines
+def _write_data_dictionary(output_path, schemas, snapshots, columns):
     """Generate reports/data_dictionary.md from the real processed tables."""
     lines = [
         "# Từ điển dữ liệu — Inside Airbnb Rome (tiền tệ: EUR)",
@@ -445,6 +482,8 @@ def _write_data_dictionary(output_path, schemas, snapshots):
         "tác động ghi trong `reports/qa_report.csv`.",
         "- ID là chuỗi chữ số; đọc bằng `dtype=str`, không dùng float.",
         "- Ngày theo ISO 8601 (YYYY-MM-DD).",
+        "- Ô rỗng ở cột số được đọc thành NaN, ô rỗng ở cột ngày giữ rỗng; cả hai không bị gắn cờ lỗi. "
+        "`flag_bad_number` và `flag_bad_date` chỉ bật khi ô có giá trị nhưng không đọc được.",
         "- Cột gốc được giữ nguyên bên cạnh cột đã làm sạch (`price_raw`, `comments_raw`).",
         f"- Giá trị bị QA đổi hoặc đặt NaN được ghi lại trong `reports/{CHANGES_FILENAME}` "
         f"(tối đa {CHANGES_LIMIT} dòng mẫu cho mỗi quy tắc, cột và snapshot; "
@@ -460,7 +499,9 @@ def _write_data_dictionary(output_path, schemas, snapshots):
             "",
             f"- Grain: {grain}",
             f"- Khóa chính: {key}",
-            f"- Số cột: {len(dtypes)}",
+        ]
+        lines += _describe_column_counts(columns[table], snapshots)
+        lines += [
             "",
             "| Cột | Kiểu | Ý nghĩa | Missing |",
             "|---|---|---|---|",
@@ -497,17 +538,20 @@ def run(config, paths):
     listings = {}
     for snapshot in snapshots:
         frame = _read_subset(paths.subset_listings_file(snapshot))
-        listings[snapshot] = _qa_listings(frame, snapshot, config, report, changes)
+        listings[snapshot] = _qa_listings(frame, snapshot, config, report, changes,
+                                          require_price=snapshot == snapshots[-1])
     _cross_check_listings(listings, snapshots, report)
     for snapshot in snapshots:
         _write_csv(listings[snapshot], paths.processed_listings_file(snapshot))
         LOGGER.info("[QA] %s | listings: %s dòng", snapshot, f"{len(listings[snapshot]):,}")
     calendar_dtypes = None
+    calendar_columns = {}
     for snapshot in snapshots:
         frame = _read_subset(paths.subset_calendar_file(snapshot))
         calendar = _qa_calendar(frame, snapshot, config, report, changes)
         _write_csv(calendar, paths.processed_calendar_file(snapshot))
         calendar_dtypes = calendar.dtypes
+        calendar_columns[snapshot] = list(calendar.columns)
         LOGGER.info("[QA] %s | calendar: %s dòng", snapshot, f"{len(calendar):,}")
     reviews = {}
     for snapshot in snapshots:
@@ -522,7 +566,6 @@ def run(config, paths):
     _write_csv(pd.DataFrame(report, columns=REPORT_COLUMNS), paths.qa_report_file)
     LOGGER.info("[QA] Báo cáo: %s dòng trong %s", len(report),
                 paths.relative_to_root(paths.qa_report_file))
-
     changes_file = paths.reports_dir / CHANGES_FILENAME
     changes_frame = pd.concat(changes, ignore_index=True) if changes else pd.DataFrame(columns=CHANGE_COLUMNS)
     _write_csv(changes_frame, changes_file)
@@ -533,12 +576,18 @@ def run(config, paths):
         "calendar": calendar_dtypes,
         "reviews": reviews[snapshots[-1]].dtypes,
     }
-    _write_data_dictionary(paths.data_dictionary_file, schemas, snapshots)
+    columns = {
+        "listings": {snapshot: list(listings[snapshot].columns) for snapshot in snapshots},
+        "calendar": calendar_columns,
+        "reviews": {snapshot: list(reviews[snapshot].columns) for snapshot in snapshots},
+    }
+    _write_data_dictionary(paths.data_dictionary_file, schemas, snapshots, columns)
     LOGGER.info("[QA] Từ điển dữ liệu: %s", paths.relative_to_root(paths.data_dictionary_file))
 def main():
     """Run the N3 stage from the terminal using the Rome config."""
     from src.config import load_config
     from src.paths import PATHS
+
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s", datefmt="%H:%M:%S")
     config = load_config(PATHS.rome_config)
     LOGGER.info("[1/1] QA: làm sạch SUBSET, gắn cờ và tạo dữ liệu PROCESSED.")
