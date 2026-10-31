@@ -1,0 +1,218 @@
+{
+  "status": "preview",
+  "llm_status": "pending_n4",
+  "latest_snapshot": "2026-06-20",
+  "snapshots": [
+    "2025-09-14",
+    "2025-12-16",
+    "2026-03-24",
+    "2026-06-20"
+  ],
+  "currency": "EUR",
+  "stakeholder": "Proposed: Rome short-stay accommodation operator",
+  "base_commit": "d3fdc688a80ab007fa1de17be3a34aef0775d04d",
+  "handover": {
+    "checked_date_vietnam": "2026-10-31",
+    "repository": "uet-iai-notebook-labs-2026/2627-LTXLDL-Airbnb-dse2049_2-nhom01",
+    "base_commit": "d3fdc688a80ab007fa1de17be3a34aef0775d04d",
+    "verified_base_file_count": 78,
+    "github_mutations_performed": false,
+    "n3_revert_pr": {
+      "number": 3,
+      "state": "open",
+      "merged": false
+    },
+    "n4_revert_pr": {
+      "number": 4,
+      "state": "open",
+      "merged": false
+    },
+    "manual_labeling_evidence": {
+      "source": "manual_labeling_sheet.xlsx provided separately by user; not the unfilled workbook in the base repo",
+      "sha256": "0ed7fa46815be59aa61f19f98cf5b7e85ec1155254f9d2703c65e7dcbab4ccd0",
+      "primary_count": 100,
+      "overlap_count": 15,
+      "primary_sentiments": {
+        "mixed": 15,
+        "positive": 85
+      },
+      "sentiment_disagreement_review_ids": [
+        "14392036",
+        "157453309"
+      ],
+      "adjudication_status": "pending team review; aspect disagreements also need review",
+      "official_csv_updated_in_this_package": false
+    },
+    "n4_outputs_in_base_repo": {
+      "llm_predictions": false,
+      "llm_cache": false,
+      "evaluation_metrics": false
+    },
+    "source_requirements": "https://courses.iaidev.com/programming-for-data-processing/2627-1/projects/project_airbnb.html",
+    "scope": "N5 local implementation and reproducible preview from committed QA; not final group submission"
+  },
+  "price_policy": "Latest snapshot only; exclude missing, nonpositive and QA-flagged outliers; no imputation",
+  "calendar_policy": "[snapshot, snapshot+365 days); valid dates/states only; unavailable is not occupied",
+  "config": {
+    "city": "rome",
+    "country": "italy",
+    "currency": "EUR",
+    "data_root": "italy/lazio/rome",
+    "base_url": "https://data.insideairbnb.com/italy/lazio/rome",
+    "snapshots": [
+      "2025-09-14",
+      "2025-12-16",
+      "2026-03-24",
+      "2026-06-20"
+    ],
+    "sampling": {
+      "listing_ids_file": "data/samples/listing_ids.csv",
+      "review_ids_file": "data/samples/review_ids.csv",
+      "analysis_areas_file": "data/samples/analysis_areas.csv",
+      "listings_per_snapshot": 1000,
+      "calendar_rows_per_snapshot": 365000,
+      "reviews_max_per_snapshot": 5000,
+      "llm_sample_size": 1000,
+      "manual_label_size": 100
+    },
+    "expected_checks": {
+      "room_type_counts": {
+        "Entire home/apt": 875,
+        "Private room": 125
+      },
+      "zero_review_listings_by_snapshot": {
+        "2025-09-14": 50,
+        "2025-12-16": 30,
+        "2026-03-24": 25,
+        "2026-06-20": 25
+      },
+      "missing_price_last_snapshot": 20,
+      "analysis_area_count": 8,
+      "listings_per_area_min": 120,
+      "listings_per_area_max": 130
+    },
+    "qa": {
+      "minimum_nights_max": 365
+    },
+    "kpi": {
+      "area_column": "analysis_area"
+    },
+    "llm": {
+      "provider": "gemini",
+      "api_key_env": "GEMINI_API_KEY",
+      "sample_size": 1000,
+      "cache_file": "data/processed/llm_cache.jsonl"
+    },
+    "seed": 42
+  },
+  "python_version": "3.12.14",
+  "packages": {
+    "pandas": "2.2.3",
+    "numpy": "2.3.5",
+    "matplotlib": "3.10.8",
+    "reportlab": "4.4.9",
+    "PyYAML": "6.0.3"
+  },
+  "outputs": [
+    {
+      "path": "data/processed/kpi_summary.csv",
+      "sha256": "6de41fbe7953e4718d8e262374537588ee3d0c6387806f3eaec567cff00d90ad"
+    },
+    {
+      "path": "data/processed/kpi_by_snapshot.csv",
+      "sha256": "d49e4b42153320f639e18a6512107477a47dd8474eb7ab03e81277f4a71990d5"
+    },
+    {
+      "path": "data/processed/kpi_by_area.csv",
+      "sha256": "934d8ec0a71f0887f4c87624708e0e0669f3b3ce0b41c712e79103ca7f15a7fe"
+    },
+    {
+      "path": "data/processed/kpi_by_neighbourhood.csv",
+      "sha256": "0f96ad599fb083513ac18a028c7f1eb42d5bb6ec6c0b94802596cc1bc4019166"
+    },
+    {
+      "path": "data/processed/kpi_calendar_month.csv",
+      "sha256": "7b1e5bbd549c41218abc7e202c2b4d270afd1504c62ce81bd20b112c8024ad32"
+    },
+    {
+      "path": "data/processed/kpi_llm_sentiment.csv",
+      "sha256": "bba860b30313e07bf28035e5ccfb43228502c54eccd4cdd0b279dace5cffbc15"
+    },
+    {
+      "path": "data/processed/kpi_llm_aspects.csv",
+      "sha256": "bfbde6dc65d320ea047f22017ceac56f16c62884288f90c354177620003da5eb"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "data/samples/listing_ids.csv",
+      "sha256": "fe3e017fb99c3f1ceca7f55aed0473738e6b39b6b938ab44ba707c98a5b4c7ff"
+    },
+    {
+      "path": "data/samples/review_ids.csv",
+      "sha256": "f3a827ca336b68ccbcebcd787c6afceb3a783c953a73b2b355927b9d072f5ee1"
+    },
+    {
+      "path": "data/samples/analysis_areas.csv",
+      "sha256": "fb8f94216172c88eb3f468fb48835a55da45e20152f8dae746e6194d0148d916"
+    },
+    {
+      "path": "reports/n5_handover.json",
+      "sha256": "b59585d72998c04b2138c2cf68b7dc8b0b086a4493148b2eb0d3cb86a1a55c0b"
+    },
+    {
+      "path": "data/samples/manual_labels.csv",
+      "sha256": "981404c377d37395db9acc73651ed550a5bc6e8854ada3b008fcd2cb750e7175"
+    },
+    {
+      "path": "data/samples/manual_labels_overlap.csv",
+      "sha256": "c633d9cda132a410c2329ca63d814facbf53b784290c01dc2fcbabc5170f99e9"
+    },
+    {
+      "path": "data/processed/listings_2025-09-14.csv.gz",
+      "sha256": "f89ed7932a93d8933d4a3a88a2e8efe8d186c6a48394afd18eb0b5b177068cb3"
+    },
+    {
+      "path": "data/processed/calendar_2025-09-14.csv.gz",
+      "sha256": "064fdcf5f6b6f01ebb50b4cdeca4d18ed42f5a463d81e590d227895a6fb595df"
+    },
+    {
+      "path": "data/processed/listings_2025-12-16.csv.gz",
+      "sha256": "5f4452a4e165fc901ab685ff15aac5db764e587368f930bd6b8f865a0fb3c1ee"
+    },
+    {
+      "path": "data/processed/calendar_2025-12-16.csv.gz",
+      "sha256": "ca3621966304421c1d0328c1c5fd864b2ee9c4decef4c16277238b1c4f56930f"
+    },
+    {
+      "path": "data/processed/listings_2026-03-24.csv.gz",
+      "sha256": "fd4bde2d4e25da6352b31e5976086465e55523c40ad64bd13b93617ea8358036"
+    },
+    {
+      "path": "data/processed/calendar_2026-03-24.csv.gz",
+      "sha256": "4f41b65f8a7e7fae8d7e518788e9c3094e09457b9486dcf9a76ac0e72ae8af8a"
+    },
+    {
+      "path": "data/processed/listings_2026-06-20.csv.gz",
+      "sha256": "4f7cbf99cf57201306dc492cbf744e6b4bfcc8c41f18f436a0c37856a87472ed"
+    },
+    {
+      "path": "data/processed/calendar_2026-06-20.csv.gz",
+      "sha256": "a73a349f4f9f52e0aa658330b128b815b732ccff9d37615e262f175e7195c246"
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/kpi.py",
+      "sha256": "35c6d117d08560cd60dc12670e4199befba4719a881f2875bd5e5102781a2f46"
+    },
+    {
+      "path": "src/viz.py",
+      "sha256": "9cd7738e63d57fd132f95b716023cc9a149e69e56c8828ce1e6f23374878b59c"
+    },
+    {
+      "path": "run_n5.py",
+      "sha256": "0c47e17a15095bc8ae60b2ee0824115ab724514bd3a1f05b6c3675cd7a38e6ed"
+    }
+  ]
+}
