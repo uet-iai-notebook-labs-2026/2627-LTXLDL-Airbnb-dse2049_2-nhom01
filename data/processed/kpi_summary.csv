@@ -1,0 +1,9 @@
+﻿kpi_id,name,snapshot,value,unit,denominator,status
+K01,listing_count,2026-06-20,1000.0,listing,1000,complete
+K02,entire_home_share,2026-06-20,87.5,%,1000,complete
+K03,median_price,2026-06-20,173.0,EUR/night,979,complete
+K04,missing_price,2026-06-20,2.0,%,1000,complete
+K05,zero_review,2026-06-20,2.5,%,1000,complete
+K06,median_minimum_nights,2026-06-20,2.0,night,1000,complete
+K07,unavailable_calendar,2026-06-20,39.46507934757436,%,362708,complete
+K08,llm_negative_share,2026-06-20,,%,0,pending_n4
