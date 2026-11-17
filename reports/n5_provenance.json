@@ -1,6 +1,6 @@
 {
-  "status": "preview",
-  "llm_status": "pending_n4",
+  "status": "complete",
+  "llm_status": "complete",
   "latest_snapshot": "2026-06-20",
   "snapshots": [
     "2025-09-14",
@@ -10,47 +10,6 @@
   ],
   "currency": "EUR",
   "stakeholder": "Proposed: Rome short-stay accommodation operator",
-  "base_commit": "d3fdc688a80ab007fa1de17be3a34aef0775d04d",
-  "handover": {
-    "checked_date_vietnam": "2026-10-31",
-    "repository": "uet-iai-notebook-labs-2026/2627-LTXLDL-Airbnb-dse2049_2-nhom01",
-    "base_commit": "d3fdc688a80ab007fa1de17be3a34aef0775d04d",
-    "verified_base_file_count": 78,
-    "github_mutations_performed": false,
-    "n3_revert_pr": {
-      "number": 3,
-      "state": "open",
-      "merged": false
-    },
-    "n4_revert_pr": {
-      "number": 4,
-      "state": "open",
-      "merged": false
-    },
-    "manual_labeling_evidence": {
-      "source": "manual_labeling_sheet.xlsx provided separately by user; not the unfilled workbook in the base repo",
-      "sha256": "0ed7fa46815be59aa61f19f98cf5b7e85ec1155254f9d2703c65e7dcbab4ccd0",
-      "primary_count": 100,
-      "overlap_count": 15,
-      "primary_sentiments": {
-        "mixed": 15,
-        "positive": 85
-      },
-      "sentiment_disagreement_review_ids": [
-        "14392036",
-        "157453309"
-      ],
-      "adjudication_status": "pending team review; aspect disagreements also need review",
-      "official_csv_updated_in_this_package": false
-    },
-    "n4_outputs_in_base_repo": {
-      "llm_predictions": false,
-      "llm_cache": false,
-      "evaluation_metrics": false
-    },
-    "source_requirements": "https://courses.iaidev.com/programming-for-data-processing/2627-1/projects/project_airbnb.html",
-    "scope": "N5 local implementation and reproducible preview from committed QA; not final group submission"
-  },
   "price_policy": "Latest snapshot only; exclude missing, nonpositive and QA-flagged outliers; no imputation",
   "calendar_policy": "[snapshot, snapshot+365 days); valid dates/states only; unavailable is not occupied",
   "config": {
@@ -116,7 +75,7 @@
   "outputs": [
     {
       "path": "data/processed/kpi_summary.csv",
-      "sha256": "6de41fbe7953e4718d8e262374537588ee3d0c6387806f3eaec567cff00d90ad"
+      "sha256": "b0975a038e90b56e7a43e596d76cd69f471ef032cc56d0aaa1c9fdf7bd047343"
     },
     {
       "path": "data/processed/kpi_by_snapshot.csv",
@@ -136,11 +95,11 @@
     },
     {
       "path": "data/processed/kpi_llm_sentiment.csv",
-      "sha256": "bba860b30313e07bf28035e5ccfb43228502c54eccd4cdd0b279dace5cffbc15"
+      "sha256": "50bfbc7a1631c2562c61f8ff20e378eead5a2087a49327f2e73ce400d8db35e6"
     },
     {
       "path": "data/processed/kpi_llm_aspects.csv",
-      "sha256": "bfbde6dc65d320ea047f22017ceac56f16c62884288f90c354177620003da5eb"
+      "sha256": "aa9fc9edcced4ae12b049177cd9ff7b9334eef175e27182748c01d584fed26d2"
     }
   ],
   "inputs": [
@@ -155,10 +114,6 @@
     {
       "path": "data/samples/analysis_areas.csv",
       "sha256": "fb8f94216172c88eb3f468fb48835a55da45e20152f8dae746e6194d0148d916"
-    },
-    {
-      "path": "reports/n5_handover.json",
-      "sha256": "b59585d72998c04b2138c2cf68b7dc8b0b086a4493148b2eb0d3cb86a1a55c0b"
     },
     {
       "path": "data/samples/manual_labels.csv",
@@ -199,20 +154,34 @@
     {
       "path": "data/processed/calendar_2026-06-20.csv.gz",
       "sha256": "a73a349f4f9f52e0aa658330b128b815b732ccff9d37615e262f175e7195c246"
+    },
+    {
+      "path": "data/processed/llm_predictions.csv",
+      "sha256": "48498b8e8f43b1726d66afefdb7b735daea72020ed4e0ff733f6de23d49504fa"
+    },
+    {
+      "path": "data/processed/llm_cache.jsonl",
+      "sha256": "07226e643c57dc7780665fd6428bf6379bc01368cab4e8cf4d0d5f79806f6cd7"
     }
   ],
   "sources": [
     {
       "path": "src/kpi.py",
-      "sha256": "35c6d117d08560cd60dc12670e4199befba4719a881f2875bd5e5102781a2f46"
+      "sha256": "20824026442aa086107322fa0eeda20f80a19707f177357b878a67140add71fd"
     },
     {
       "path": "src/viz.py",
-      "sha256": "9cd7738e63d57fd132f95b716023cc9a149e69e56c8828ce1e6f23374878b59c"
+      "sha256": "8a25f6101557c2664305520d026c0b3ec3b9cd6038d816af1aca4c6a71106a34"
     },
     {
       "path": "run_n5.py",
       "sha256": "0c47e17a15095bc8ae60b2ee0824115ab724514bd3a1f05b6c3675cd7a38e6ed"
     }
-  ]
+  ],
+  "verification": {
+    "updated_date_vietnam": "2026-11-17",
+    "non_llm_kpis": "Reused unchanged K01-K07 from committed main 20189415fb20f516711ad86068aae4d848f8485a; QA gzip hashes inherited, not reread in this session.",
+    "llm": "Recomputed from N4 predictions at 901c0d578e8675fe3879f7617026a8e523e48e63; checked assignment IDs and cached results.",
+    "full_pipeline_rerun": false
+  }
 }

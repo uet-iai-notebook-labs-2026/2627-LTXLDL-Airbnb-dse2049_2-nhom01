@@ -6,4 +6,4 @@ K04,missing_price,2026-06-20,2.0,%,1000,complete
 K05,zero_review,2026-06-20,2.5,%,1000,complete
 K06,median_minimum_nights,2026-06-20,2.0,night,1000,complete
 K07,unavailable_calendar,2026-06-20,39.46507934757436,%,362708,complete
-K08,llm_negative_share,2026-06-20,,%,0,pending_n4
+K08,llm_negative_share,2026-06-20,1.0,%,1000,complete
