@@ -64,7 +64,7 @@
     },
     "seed": 42
   },
-  "python_version": "3.12.14",
+  "python_version": "3.13.7",
   "packages": {
     "pandas": "2.2.3",
     "numpy": "2.3.5",
@@ -75,53 +75,57 @@
   "outputs": [
     {
       "path": "data/processed/kpi_summary.csv",
-      "sha256": "b0975a038e90b56e7a43e596d76cd69f471ef032cc56d0aaa1c9fdf7bd047343"
+      "sha256": "b887557b51751ee676bf01c1bade1862bb99030938275d706f88a3cafd6c09b4"
     },
     {
       "path": "data/processed/kpi_by_snapshot.csv",
-      "sha256": "d49e4b42153320f639e18a6512107477a47dd8474eb7ab03e81277f4a71990d5"
+      "sha256": "30081d60868382c32f041fca9a8b8f667e6a6ce8d37396e52122798f01b64317"
     },
     {
       "path": "data/processed/kpi_by_area.csv",
-      "sha256": "934d8ec0a71f0887f4c87624708e0e0669f3b3ce0b41c712e79103ca7f15a7fe"
+      "sha256": "3c87ed6dd1f05a8ebab6db57d70d64c85e8309f2d90f94a3752558ab12644f68"
     },
     {
       "path": "data/processed/kpi_by_neighbourhood.csv",
-      "sha256": "0f96ad599fb083513ac18a028c7f1eb42d5bb6ec6c0b94802596cc1bc4019166"
+      "sha256": "25b47c900ed11571864bfffc24b03e6fc0ddf96892dd554bff04afe0636cc97f"
     },
     {
       "path": "data/processed/kpi_calendar_month.csv",
-      "sha256": "7b1e5bbd549c41218abc7e202c2b4d270afd1504c62ce81bd20b112c8024ad32"
+      "sha256": "dc2ba63b18021b99ac79e6d3d2ece53229e5ba4c3f89eabd64e5b8a577c0ab37"
     },
     {
       "path": "data/processed/kpi_llm_sentiment.csv",
-      "sha256": "50bfbc7a1631c2562c61f8ff20e378eead5a2087a49327f2e73ce400d8db35e6"
+      "sha256": "d23f8a1c59008b0795490d22d3a620971d2bd335ae890a3b0f9806bc8e7a3adb"
     },
     {
       "path": "data/processed/kpi_llm_aspects.csv",
-      "sha256": "aa9fc9edcced4ae12b049177cd9ff7b9334eef175e27182748c01d584fed26d2"
+      "sha256": "a13851426a03a0caefde6cd9bcc264669cf5415231a696ddeeda284663b8fcaf"
     }
   ],
   "inputs": [
     {
       "path": "data/samples/listing_ids.csv",
-      "sha256": "fe3e017fb99c3f1ceca7f55aed0473738e6b39b6b938ab44ba707c98a5b4c7ff"
+      "sha256": "39ec0d5ad54a6a587074aa9bb4824eaa1fe2710e8989176dfd71dc3743131ef0"
     },
     {
       "path": "data/samples/review_ids.csv",
-      "sha256": "f3a827ca336b68ccbcebcd787c6afceb3a783c953a73b2b355927b9d072f5ee1"
+      "sha256": "b2c3cec2a5d18b701cb85ec67da75f85956edb6448168deadd8d811cd897ee84"
     },
     {
       "path": "data/samples/analysis_areas.csv",
-      "sha256": "fb8f94216172c88eb3f468fb48835a55da45e20152f8dae746e6194d0148d916"
+      "sha256": "c931212b7b8a2896eed854273b8e53834490202166119322f96160f63b14a7c9"
+    },
+    {
+      "path": "data/processed/evaluation_metrics.csv",
+      "sha256": "3fa38dbe9c4ff1af0c65095ee59661f8073a0080784c5913e7e91db40c5f66ec"
     },
     {
       "path": "data/samples/manual_labels.csv",
-      "sha256": "981404c377d37395db9acc73651ed550a5bc6e8854ada3b008fcd2cb750e7175"
+      "sha256": "6715b578afa377f0bdc254fdfce7fe2d79acd6c22df7f9ecaa553b0b0979a8a8"
     },
     {
       "path": "data/samples/manual_labels_overlap.csv",
-      "sha256": "c633d9cda132a410c2329ca63d814facbf53b784290c01dc2fcbabc5170f99e9"
+      "sha256": "f1f20e1db588dec349c764d3bfb009889473d495fe10c540c932c6afeb320c45"
     },
     {
       "path": "data/processed/listings_2025-09-14.csv.gz",
@@ -157,31 +161,21 @@
     },
     {
       "path": "data/processed/llm_predictions.csv",
-      "sha256": "48498b8e8f43b1726d66afefdb7b735daea72020ed4e0ff733f6de23d49504fa"
-    },
-    {
-      "path": "data/processed/llm_cache.jsonl",
-      "sha256": "07226e643c57dc7780665fd6428bf6379bc01368cab4e8cf4d0d5f79806f6cd7"
+      "sha256": "c6f7c8c18e18e07fa9b72b9b6a2b41ff9ad4904326fcc9f94020050527d43554"
     }
   ],
   "sources": [
     {
       "path": "src/kpi.py",
-      "sha256": "20824026442aa086107322fa0eeda20f80a19707f177357b878a67140add71fd"
+      "sha256": "8374bfb13615a8a3462429aa7674de6d67c90820b53c8a674fa505d0c24be7c1"
     },
     {
       "path": "src/viz.py",
-      "sha256": "8a25f6101557c2664305520d026c0b3ec3b9cd6038d816af1aca4c6a71106a34"
+      "sha256": "7583be8e8c5fcaf846067bdb1a03b9a725f39fa7c6ff629069f5633ba81f7942"
     },
     {
       "path": "run_n5.py",
-      "sha256": "0c47e17a15095bc8ae60b2ee0824115ab724514bd3a1f05b6c3675cd7a38e6ed"
+      "sha256": "360e05b09dadaab26afba7ba88922be9e2191ca5066e4d7f57eb58e1f8a62c59"
     }
-  ],
-  "verification": {
-    "updated_date_vietnam": "2026-11-17",
-    "non_llm_kpis": "Reused unchanged K01-K07 from committed main 20189415fb20f516711ad86068aae4d848f8485a; QA gzip hashes inherited, not reread in this session.",
-    "llm": "Recomputed from N4 predictions at 901c0d578e8675fe3879f7617026a8e523e48e63; checked assignment IDs and cached results.",
-    "full_pipeline_rerun": false
-  }
+  ]
 }
