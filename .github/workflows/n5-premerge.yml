@@ -1,0 +1,62 @@
+name: N5 premerge verification
+on:
+  push:
+    branches: [test-n5-premerge-20261117]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+      - name: Install shared requirements
+        id: shared
+        continue-on-error: true
+        run: python -m pip install -r requirements.txt
+      - name: Install N5 requirements for independent verification
+        run: python -m pip install -r requirements-n5.txt
+      - name: Test committed branch
+        id: tests
+        continue-on-error: true
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Recompute N5 from committed QA and saved predictions
+        id: n5
+        continue-on-error: true
+        run: |
+          python run_n5.py
+          python -m unittest tests.test_kpi tests.test_pipeline_outputs -v
+      - name: Reproduce QA baseline LLM from committed subsets without API
+        id: upstream
+        continue-on-error: true
+        run: |
+          python -m src.qa
+          python -m src.baseline
+          python -m src.llm --cache-only
+      - name: Evaluate official labels
+        id: evaluate
+        continue-on-error: true
+        run: python -m src.evaluate
+      - name: Recompute N5 after reproducing QA and LLM
+        id: final
+        continue-on-error: true
+        run: |
+          python run_n5.py
+          python -m unittest tests.test_kpi tests.test_pipeline_outputs -v
+      - name: Summarize individual outcomes
+        if: always()
+        env:
+          SHARED: ${{ steps.shared.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          N5: ${{ steps.n5.outcome }}
+          UPSTREAM: ${{ steps.upstream.outcome }}
+          EVALUATE: ${{ steps.evaluate.outcome }}
+          FINAL: ${{ steps.final.outcome }}
+        run: |
+          printf 'shared=%s tests=%s n5=%s upstream=%s evaluate=%s final=%s\n' "$SHARED" "$TESTS" "$N5" "$UPSTREAM" "$EVALUATE" "$FINAL"
+          test "$SHARED" = success && test "$TESTS" = success && test "$N5" = success && test "$UPSTREAM" = success && test "$EVALUATE" = success && test "$FINAL" = success
