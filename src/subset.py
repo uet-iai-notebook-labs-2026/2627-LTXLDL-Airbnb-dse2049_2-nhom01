@@ -194,7 +194,7 @@ def run(config, paths):
 
 
 def main():
-    """Run the N2 stages from the terminal using the Rome config."""
+    """Run the raw validation and subset stages from the terminal using the Rome config."""
     from src.config import load_config
     from src.paths import PATHS
     from src.validate_raw import run as validate_raw

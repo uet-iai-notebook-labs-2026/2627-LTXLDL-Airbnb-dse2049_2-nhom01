@@ -1,4 +1,4 @@
-"""N5: auditable KPIs from QA artifacts, with optional real N4 predictions.
+"""Auditable KPIs from QA artifacts, with optional saved LLM predictions.
 
 No raw/subset fallback, sampling, API call, price imputation or early price KPI.
 """
@@ -30,7 +30,7 @@ def flag(frame, column):
 
 
 def number(frame, column):
-    # QA numeric columns only; blanks become NaN, malformed values stop N5.
+    # QA numeric columns only; blanks become NaN, malformed values stop KPI calculation.
     cleaned = frame[column].str.strip()
     values = pd.to_numeric(cleaned.mask(cleaned.eq(''), np.nan), errors='raise')
     if (values.notna() & ~np.isfinite(values)).any():
@@ -172,7 +172,7 @@ def run(config, paths, *, allow_missing_llm=False, allow_partial_llm=False):
     validate_keys(assigned, ['listing_id', 'analysis_area'], 'listing mapping')
     area_column = config['kpi']['area_column']
     if area_column != 'analysis_area':
-        raise ValueError('N5 input contract requires analysis_area')
+        raise ValueError('KPI input requires analysis_area')
     n_expected = config['sampling']['listings_per_snapshot']
     if len(assigned) != n_expected:
         raise ValueError('Incorrect number of assigned listing IDs')
@@ -228,7 +228,7 @@ def run(config, paths, *, allow_missing_llm=False, allow_partial_llm=False):
     elif allow_missing_llm:
         llm = pd.DataFrame(columns=LLM_COLUMNS)
         aspects = pd.DataFrame(columns=ASPECT_COLUMNS)
-        llm_status = 'pending_n4'
+        llm_status = 'pending_llm'
     else:
         raise FileNotFoundError('Missing llm_predictions.csv; preview requires --allow-missing-llm')
 
@@ -275,9 +275,11 @@ def run(config, paths, *, allow_missing_llm=False, allow_partial_llm=False):
                                   sha256=hashlib.sha256(paths.kpi_file(name).read_bytes()).hexdigest()) for name in artifacts],
                     inputs=[dict(path=p.relative_to(paths.root).as_posix(), sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in inputs],
                     sources=[dict(path=p.relative_to(paths.root).as_posix(), sha256=hashlib.sha256(p.read_bytes()).hexdigest())
-                             for p in [paths.root / 'src/kpi.py', paths.root / 'src/viz.py', paths.root / 'run_n5.py'] if p.exists()])
-    (paths.reports_dir / 'n5_provenance.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(f'N5 KPI: {metadata["status"]}; LLM={llm_status}')
+                             for p in [paths.root / 'src/kpi.py', paths.root / 'src/viz.py', paths.root / 'run_reporting.py'] if p.exists()])
+    (paths.reports_dir / 'reporting_provenance.json').write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf-8'
+    )
+    print(f'[KPI] {metadata["status"]}; LLM={llm_status}')
     return artifacts
 
 

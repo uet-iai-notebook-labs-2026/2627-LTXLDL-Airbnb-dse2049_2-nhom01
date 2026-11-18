@@ -1,4 +1,4 @@
-"""N5 plots and Vietnamese PDF report, built only from persisted KPI artifacts."""
+"""Plots and Vietnamese PDF report built from persisted KPI artifacts."""
 from __future__ import annotations
 
 import argparse
@@ -87,8 +87,8 @@ def make_plots(paths, provenance):
     ax.set(ylabel='Không còn trống (%)', title='K07 - Lịch tương lai nhìn từ snapshot cuối (tháng biên có thể thiếu ngày)')
     save(fig, time / 'calendar_month.png')
     if llm.empty:
-        pending(lm / 'sentiment.png', 'K08 - Đang chờ N4', 'Chưa có llm_predictions.csv trong bản bàn giao.\nKhông có tỷ lệ cảm xúc LLM để công bố.')
-        pending(lm / 'negative_aspects.png', 'Khía cạnh cần cải thiện - đang chờ N4', 'Sẽ tổng hợp negative_aspects từ các dự đoán status=ok.\nKhông dùng baseline thay cho LLM.')
+        pending(lm / 'sentiment.png', 'K08 - Chưa có kết quả LLM', 'Chưa có llm_predictions.csv.\nKhông có tỷ lệ cảm xúc LLM để công bố.')
+        pending(lm / 'negative_aspects.png', 'Khía cạnh cần cải thiện - chưa có kết quả LLM', 'Sẽ tổng hợp negative_aspects từ các dự đoán status=ok.\nKhông dùng baseline thay cho LLM.')
     else:
         all_rows = llm[llm.analysis_area.eq('ALL')]
         fig, ax = plt.subplots(figsize=(9, 3.5))
@@ -125,8 +125,8 @@ def make_report(paths, provenance):
     evaluated = paths.evaluation_metrics_file.exists()
     report_status = 'CHỜ LLM' if preview else ('ĐÃ CÓ ĐÁNH GIÁ' if evaluated else 'CHỜ ĐÁNH GIÁ MÔ HÌNH')
     c = canvas.Canvas(str(paths.final_report_file), pagesize=A4, invariant=1)
-    c.setTitle('Inside Airbnb Rome - Báo cáo N5')
-    c.setAuthor('DSE2049_02-nhom01 | N5')
+    c.setTitle('Inside Airbnb Rome - Báo cáo phân tích')
+    c.setAuthor('DSE2049-C02-G01')
     W, H = A4
     style = ParagraphStyle('body', fontName='DV', fontSize=9.2, leading=14, textColor=colors.HexColor('#243346'))
     page_number = 0
@@ -140,7 +140,7 @@ def make_report(paths, provenance):
         c.setFillColor(colors.white); c.setFont('DV-Bold', 19); c.drawString(36, H-48, title)
         c.setFont('DV', 8.5); c.drawString(36, H-73, subtitle)
         c.setFillColor(colors.HexColor('#64748B')); c.setFont('DV', 7)
-        c.drawString(36, 24, f'DSE2049_02-nhom01 | Rome | EUR | {report_status}')
+        c.drawString(36, 24, f'DSE2049-C02-G01 | Rome | EUR | {report_status}')
         c.drawRightString(W-36, 24, f'{page_number} / 8')
 
     def text(value, y, size=9.2):
@@ -172,17 +172,17 @@ def make_report(paths, provenance):
         c.drawImage(image, (W-width)/2, top-height, width=width, height=height, mask='auto')
         return top-height-12
 
-    page('ROME / KPI & phân tích', '01 - Phạm vi, trạng thái bàn giao và kết quả chính')
+    page('ROME / KPI & phân tích', '01 - Phạm vi, trạng thái dữ liệu và kết quả chính')
     y = text('<b>Câu hỏi trung tâm đề xuất:</b> Trong mẫu listing Rome được cấp, các vùng khác nhau thế nào về giá, khả năng cung ứng và trải nghiệm khách, và đâu là điểm cần ưu tiên cải thiện?', H-122)
-    y = text('<b>Người dùng báo cáo đề xuất:</b> đơn vị vận hành lưu trú ngắn hạn tại Rome. Đây là giả định biên tập của N5, cần nhóm xác nhận. Các kết quả chỉ mô tả tập ID được cấp, không đại diện toàn bộ Rome và không chứng minh quan hệ nhân quả.', y)
-    y = text(f'<b>Dữ liệu:</b> 4 snapshot từ {temporal.snapshot.iloc[0]} đến {last}; mỗi snapshot có 1.000 listing và 365.000 dòng calendar. Dùng QA của N3. Giá chỉ phân tích ở snapshot cuối; không tạo chuỗi thời gian giá.', y)
+    y = text('<b>Người dùng báo cáo đề xuất:</b> đơn vị vận hành lưu trú ngắn hạn tại Rome. Đây là giả định phân tích cần nhóm xác nhận. Các kết quả chỉ mô tả tập ID được cấp, không đại diện toàn bộ Rome và không chứng minh quan hệ nhân quả.', y)
+    y = text(f'<b>Dữ liệu:</b> 4 snapshot từ {temporal.snapshot.iloc[0]} đến {last}; mỗi snapshot có 1.000 listing và 365.000 dòng calendar. Dùng dữ liệu sau QA. Giá chỉ phân tích ở snapshot cuối; không tạo chuỗi thời gian giá.', y)
     names = ['Số listing', 'Tỷ lệ nguyên căn', 'Giá trung vị', 'Thiếu giá', 'Listing chưa có review', 'Số đêm tối thiểu trung vị', 'Ngày không còn trống', 'Review tiêu cực (LLM)']
     rows = [['KPI', 'Giá trị mốc cuối', 'Mẫu số / trạng thái']]
     for (_, row), name in zip(summary.iterrows(), names):
-        value = ('Chờ N4' if row.kpi_id == 'K08' else 'Không đủ dữ liệu') if pd.isna(row.value) else f'{row.value:,.2f} {row.unit}'
+        value = ('Chưa có LLM' if row.kpi_id == 'K08' else 'Không đủ dữ liệu') if pd.isna(row.value) else f'{row.value:,.2f} {row.unit}'
         rows.append([name, value, f'{int(row.denominator):,} / {row.status}'])
     y = table(rows, [190, 145, W-72-335], y)
-    text('<b>Trạng thái:</b> K01-K07 đã tính được; K08 chờ dự đoán LLM. Nhóm cần bàn giao nhãn tay đã duyệt và kết quả đánh giá. Đây là báo cáo phần N5 xem trước, chưa phải bản nộp cuối của toàn nhóm.' if preview else ('<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM và có kết quả đánh giá trên nhãn tay. Xem trang 7 để đọc Accuracy, Macro F1 và đồng thuận.' if evaluated else '<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM. Đang chờ đánh giá trên nhãn tay.'), y)
+    text('<b>Trạng thái:</b> K01-K07 đã tính được; K08 chưa có dự đoán LLM. Cần bổ sung nhãn tay đã duyệt và kết quả đánh giá trước khi công bố.' if preview else ('<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM và có kết quả đánh giá trên nhãn tay. Xem trang 7 để đọc Accuracy, Macro F1 và đồng thuận.' if evaluated else '<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM. Đang chờ đánh giá trên nhãn tay.'), y)
 
     page('Đặc tả tám KPI', '02 - Công thức, grain, nguồn và chính sách missing / outlier')
     definitions = [
@@ -231,13 +231,13 @@ def make_report(paths, provenance):
     latest_area = area.sum(numeric_only=True)
     y = text(f'<b>Q3:</b> Mốc cuối có {int(latest_area.missing_price_count)} giá thiếu và {int(latest_area.price_excluded_outlier_count)} giá bị QA gắn cờ ngoại lai, để lại {int(latest_area.price_valid_count)} giá tính trung vị. Giá thiếu không được điền 0 hay thay bằng trung vị. Chính sách loại ngoại lai và số quan sát hợp lệ đều nằm trong kpi_by_area.csv.', y)
     y = text(f'Calendar mốc cuối giữ {int(temporal.calendar_valid_days.iloc[-1]):,} ngày hợp lệ, loại {int(temporal.calendar_excluded_days.iloc[-1]):,} dòng ngoài cửa sổ 365 ngày hoặc lỗi ngày/trạng thái. Các tháng đầu/cuối không nhất thiết đủ tháng; tỷ lệ có mẫu số riêng trong kpi_calendar_month.csv.', y)
-    text('Các so sánh ở đây là mô tả mẫu. Không kết luận “giá cao vì nhiều đặt phòng” hoặc “review âm làm giá giảm”. Nguồn: kpi_calendar_month.csv (K07), kpi_by_area.csv (K04) và báo cáo QA của N3.', y, 8.3)
+    text('Các so sánh ở đây là mô tả mẫu. Không kết luận “giá cao vì nhiều đặt phòng” hoặc “review âm làm giá giảm”. Nguồn: kpi_calendar_month.csv (K07), kpi_by_area.csv (K04) và báo cáo QA.', y, 8.3)
 
     page('Trải nghiệm khách và LLM', '07 - Q4: Có thể kết luận gì từ review và chất lượng mô hình?')
     y = picture(paths.llm_figures_dir / 'sentiment.png', H-116, 170)
     y = picture(paths.llm_figures_dir / 'negative_aspects.png', y, 190)
     if llm.empty:
-        y = text('<b>Q4:</b> Chưa có llm_predictions.csv trên nền repo đã kiểm tra, nên chưa thể công bố tỷ lệ review tiêu cực hoặc khía cạnh phàn nàn nổi bật. Không suy ra toàn bộ tiến độ trên máy riêng của N4 từ những file chưa xuất hiện trong repo.', y)
+        y = text('<b>Q4:</b> Chưa có llm_predictions.csv, nên chưa thể công bố tỷ lệ review tiêu cực hoặc khía cạnh phàn nàn nổi bật.', y)
     else:
         overall = llm[llm.analysis_area.eq('ALL')]
         neg = overall[overall.sentiment.eq('negative')].iloc[0]
@@ -267,30 +267,30 @@ def make_report(paths, provenance):
             matched = round(total * agreement['observed_agreement'])
             y = text(f'<b>Khớp với nhãn gán chồng:</b> {matched}/{total} ({agreement["observed_agreement"]:.1%}). Cohen’s kappa = {agreement["cohen_kappa"]:.3f}.', y, 8.3)
     else:
-        y = text('<b>Đánh giá mô hình:</b> chưa có evaluation_metrics.csv trên nền repo; chưa công bố Accuracy/F1. N4 cần xuất nhãn đã duyệt và bàn giao kết quả đánh giá, cache cùng phân tích lỗi.', y, 8.3)
+        y = text('<b>Đánh giá mô hình:</b> chưa có evaluation_metrics.csv; chưa thể công bố Accuracy/F1. Cần bổ sung nhãn đã duyệt, kết quả đánh giá, cache và phân tích lỗi.', y, 8.3)
     if preview:
         text('Ở chế độ xem trước, K08 để trống khi thiếu dự đoán. Xem coverage trước khi dùng kết quả LLM.', y, 8.3)
 
-    page('Bàn giao và tái lập', '08 - Q5: Có thể sử dụng kết quả ra sao và còn chờ gì?')
+    page('Sử dụng và tái lập', '08 - Q5: Có thể sử dụng kết quả ra sao và còn chờ gì?')
     y = text(f'<b>Q5:</b> Có thể dùng K01-K07 mô tả mẫu, so sánh giá ở mốc cuối và theo dõi khả dụng. {highest.analysis_area} có giá trung vị cao nhất trong mẫu; cần kiểm soát loại phòng, sức chứa và vị trí trước khi khuyến nghị định giá. K08 mô tả tỷ lệ mô hình dự đoán negative trong mẫu. Đọc cùng độ phủ và số nhãn theo lớp ở trang 7 trước khi dùng cho quyết định vận hành.', H-122)
     rows = [['Đầu việc', 'Trạng thái / bằng chứng'],
-            ['N5 KPI và hình', '7 CSV KPI; 9 hình tự sinh; provenance JSON; giao diện run(config, paths)'],
-            ['N5 kiểm tra', 'test_kpi.py: mẫu số, missing, ngoại lai, ID, coverage LLM; test_pipeline_outputs.py: artifact và số liệu thật'],
-            ['Đánh giá N4', ('Xem evaluation_metrics.csv và llm_error_analysis.csv.' if evaluated else 'Chờ nhãn chính và kết quả đánh giá.') + ' Trạng thái LLM: ' + provenance['llm_status']],
-            ['Nguồn KPI', 'K01-K07 từ QA; K08 từ LLM lưu sẵn. Công thức và phạm vi kiểm tra được ghi trong reports/KPI_SPEC.md và reports/n5_provenance.json.'],
+            ['KPI và hình', '7 CSV KPI; 9 hình tự sinh; provenance JSON; giao diện run(config, paths)'],
+            ['Kiểm thử', 'test_kpi.py: mẫu số, missing, ngoại lai, ID, coverage LLM; test_pipeline_outputs.py: artifact và số liệu thật'],
+            ['Đánh giá mô hình', ('Xem evaluation_metrics.csv và llm_error_analysis.csv.' if evaluated else 'Chờ nhãn chính và kết quả đánh giá.') + ' Trạng thái LLM: ' + provenance['llm_status']],
+            ['Nguồn KPI', 'K01-K07 từ QA; K08 từ LLM lưu sẵn. Công thức và phạm vi kiểm tra được ghi trong reports/KPI_SPEC.md và reports/reporting_provenance.json.'],
             ['Cần kiểm tra trước nộp', 'Chạy pipeline từ clone sạch, dùng cache không cần API key; kiểm tra báo cáo toàn nhóm tối đa 10 trang.'],
-            ['Phạm vi', 'Báo cáo phần N5; bên đặt hàng và câu hỏi còn cần nhóm thống nhất.'],
-            ['Nguồn yêu cầu', 'Trang đề bài môn học; configs/rome.yaml; ghi chú bàn giao N4 và QA N3'],
+            ['Phạm vi', 'Báo cáo phân tích từ tập ID được cấp; bên đặt hàng và câu hỏi cần được nhóm thống nhất.'],
+            ['Nguồn yêu cầu', 'Trang đề bài môn học; configs/rome.yaml; dữ liệu QA và kết quả LLM đã lưu'],
     ]
     y = table(rows, [135, W-72-135], y)
-    y = text('<b>Chạy N5 từ QA và LLM đã lưu:</b><br/>python run_n5.py<br/><b>Xem trước khi thiếu LLM:</b> thêm --allow-missing-llm<br/><b>Kiểm tra:</b> python -m unittest tests.test_kpi tests.test_pipeline_outputs -v', y, 8.4)
-    y = text('<b>Truy vết:</b> Số liệu lấy từ kpi_*.csv, ranh giới ô từ analysis_areas.csv. n5_provenance.json ghi hash đầu vào, bảng KPI và mã N5. Đây là chạy riêng N5 từ QA, chưa thay thế kiểm thử toàn pipeline từ raw của nhóm.', y, 8.4)
+    y = text('<b>Chạy phần báo cáo từ QA và LLM đã lưu:</b><br/>python run_reporting.py<br/><b>Xem trước khi thiếu LLM:</b> thêm --allow-missing-llm<br/><b>Kiểm tra:</b> python -m unittest tests.test_kpi tests.test_pipeline_outputs -v', y, 8.4)
+    y = text('<b>Truy vết:</b> Số liệu lấy từ kpi_*.csv, ranh giới ô từ analysis_areas.csv. reporting_provenance.json ghi hash đầu vào, bảng KPI và mã nguồn tạo báo cáo. Lệnh chạy riêng này không thay thế kiểm thử toàn pipeline từ raw.', y, 8.4)
     text('<b>Nguồn:</b> Inside Airbnb (CC BY 4.0), bốn snapshot ghi ở trang 1. Yêu cầu môn học: courses.iaidev.com/programming-for-data-processing/2627-1/projects/project_airbnb.html. Câu hỏi Q1-Q5 và bên đặt hàng trong bản này là đề xuất cần nhóm thống nhất. Có hỗ trợ ChatGPT/Codex; xem AI_USAGE.md.', y, 7.9)
     c.save()
 
 
 def run(config, paths):
-    provenance = json.loads((paths.reports_dir / 'n5_provenance.json').read_text(encoding='utf-8'))
+    provenance = json.loads((paths.reports_dir / 'reporting_provenance.json').read_text(encoding='utf-8'))
     if provenance['config'] != config:
         raise ValueError('Config differs from KPI provenance: run src.kpi again')
     # Prevent changed inputs from being silently combined with stale KPI tables.
@@ -301,7 +301,7 @@ def run(config, paths):
             raise ValueError(f'Input changed after KPI generation: {item["path"]}')
     make_plots(paths, provenance)
     make_report(paths, provenance)
-    print(f'N5 figures/report generated: {provenance["status"]}')
+    print(f'[VISUALIZATION] Figures/report generated: {provenance["status"]}')
 
 
 def main():

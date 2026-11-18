@@ -1,4 +1,4 @@
-"""Read-only integration checks on generated N5 deliverables, without API/raw."""
+"""Read-only integration checks on generated reporting artifacts, without API/raw."""
 import hashlib
 import json
 import unittest
@@ -15,7 +15,7 @@ class OutputTests(unittest.TestCase):
     def test_llm_outputs_match_saved_predictions_and_assignment(self):
         from src.kpi import read_strings, llm_metrics
         from src.llm import load_cache
-        config = json.loads((PATHS.reports_dir/'n5_provenance.json').read_text())['config']
+        config = json.loads((PATHS.reports_dir/'reporting_provenance.json').read_text())['config']
         predictions = read_strings(PATHS.llm_predictions_file)
         expected_s, expected_a = llm_metrics(
             predictions,
@@ -76,10 +76,10 @@ class OutputTests(unittest.TestCase):
             self.assertEqual(by_neighbourhood[column].sum(), by_area[column].sum())
 
     def test_pending_llm_is_empty_not_fabricated_zero(self):
-        provenance = json.loads((PATHS.reports_dir/'n5_provenance.json').read_text(encoding='utf-8'))
+        provenance = json.loads((PATHS.reports_dir/'reporting_provenance.json').read_text(encoding='utf-8'))
         sentiment = pd.read_csv(PATHS.kpi_file('llm_sentiment'))
         summary = pd.read_csv(PATHS.kpi_file('summary'))
-        if provenance['llm_status'] == 'pending_n4':
+        if provenance['llm_status'] == 'pending_llm':
             self.assertTrue(sentiment.empty)
             self.assertTrue(summary.loc[summary.kpi_id.eq('K08'),'value'].isna().all())
         else:
@@ -95,7 +95,7 @@ class OutputTests(unittest.TestCase):
         self.assertEqual(len(figures), 9)
         for path in figures:
             self.assertTrue(path.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
-        provenance = json.loads((PATHS.reports_dir/'n5_provenance.json').read_text(encoding='utf-8'))
+        provenance = json.loads((PATHS.reports_dir/'reporting_provenance.json').read_text(encoding='utf-8'))
         for item in provenance['inputs'] + provenance['outputs'] + provenance['sources']:
             self.assertEqual(hashlib.sha256((PATHS.root/item['path']).read_bytes()).hexdigest(), item['sha256'])
 
@@ -105,7 +105,7 @@ class OutputTests(unittest.TestCase):
             paths.reports_dir.mkdir(parents=True)
             (paths.root / 'source.csv').write_text('changed', encoding='utf-8')
             metadata = dict(config={}, inputs=[dict(path='source.csv', sha256=hashlib.sha256(b'original').hexdigest())], outputs=[])
-            (paths.reports_dir / 'n5_provenance.json').write_text(json.dumps(metadata), encoding='utf-8')
+            (paths.reports_dir / 'reporting_provenance.json').write_text(json.dumps(metadata), encoding='utf-8')
             with patch.object(viz, 'make_plots') as plots:
                 with self.assertRaisesRegex(ValueError, 'Input changed'):
                     viz.run({}, paths)

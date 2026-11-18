@@ -98,7 +98,9 @@ Các cột còn lại (75 cột) giữ nguyên giá trị từ Inside Airbnb, QA
 | flag_orphan_listing | bool | True nếu listing_id không có trong listings cùng snapshot | không thiếu |
 | flag_repeated_in_other_snapshot | bool | True nếu review_id cũng xuất hiện ở snapshot khác | không thiếu |
 | flag_comment_changed | bool | True nếu nội dung gốc khác nhau giữa các snapshot | không thiếu |
+
 ## Cột đã bỏ khỏi dữ liệu processed
+
 - listings: `host_name`, `host_about`, `host_url`, `host_profile_url`, `host_thumbnail_url`, `host_picture_url`, `picture_url` (thông tin cá nhân của chủ nhà hoặc đường dẫn ảnh, không dùng trong phân tích).
 - reviews: `reviewer_name` (tên người đánh giá, không dùng trong phân tích).
 - Dữ liệu gốc vẫn còn trong `data/raw/` và `data/processed/subset/`.

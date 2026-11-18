@@ -1,4 +1,4 @@
-"""Shared review-text helpers and the label vocabulary used by N4 modules."""
+"""Shared review-text helpers and the label vocabulary used by review modules."""
 
 import html
 import re

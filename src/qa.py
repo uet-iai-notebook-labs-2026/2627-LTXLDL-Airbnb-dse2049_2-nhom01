@@ -584,7 +584,7 @@ def run(config, paths):
     _write_data_dictionary(paths.data_dictionary_file, schemas, snapshots, columns)
     LOGGER.info("[QA] Từ điển dữ liệu: %s", paths.relative_to_root(paths.data_dictionary_file))
 def main():
-    """Run the N3 stage from the terminal using the Rome config."""
+    """Run the QA stage from the terminal using the Rome config."""
     from src.config import load_config
     from src.paths import PATHS
 

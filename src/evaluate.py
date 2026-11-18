@@ -263,7 +263,7 @@ def main():
 
     parser = argparse.ArgumentParser(description="Đánh giá baseline và LLM trên 100 nhãn tay.")
     parser.add_argument("--from-subset", action="store_true",
-                        help="Dùng subset của N2 khi chưa có reviews sau QA (chỉ để phát triển).")
+                        help="Dùng subset khi chưa có reviews sau QA (chỉ để phát triển).")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s", datefmt="%H:%M:%S")
     run(load_config(PATHS.rome_config), PATHS, allow_subset=args.from_subset)

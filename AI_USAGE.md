@@ -10,10 +10,10 @@
 
 ## N5 — KPI, hình, báo cáo và rà soát ngày 17/11/2026
 
-- **Công cụ:** ChatGPT/Codex hỗ trợ viết và chỉnh `src/kpi.py`, `src/viz.py`, `run_n5.py`, test N5, đặc tả KPI, hướng dẫn và PDF; kiểm tra repo qua GitHub và chuẩn bị commit trên nhánh riêng theo yêu cầu của Long.
+- **Công cụ:** ChatGPT/Codex hỗ trợ viết và chỉnh `src/kpi.py`, `src/viz.py`, `run_reporting.py`, test N5, đặc tả KPI, hướng dẫn và PDF; kiểm tra repo qua GitHub và chuẩn bị commit trên nhánh riêng theo yêu cầu của Long.
 - **Prompt then chốt:** hoàn thiện N5 từ repo nhóm; giá chỉ ở mốc cuối và ô trống là missing; giữ ID giảng viên cấp; chỉ commit file cần thiết và báo file thêm mới; gộp khai báo AI vào file chung, giảm log/bàn giao trùng lặp.
 - **Điểm đã sửa:** hướng dẫn và báo cáo cũ ghi chờ LLM trên main, trong khi nhánh N4 đã có đủ kết quả; thay bằng đầu ra thật đã lưu. Bỏ dẫn chiếu Excel riêng và các mốc bàn giao cũ; báo cáo đọc trạng thái nhãn tay từ CSV hiện có.
-- **Kiểm chứng:** test công thức/mẫu số, ID dạng chuỗi, missing/outlier, cửa sổ calendar và coverage; đối chiếu 1.000 dự đoán với mapping và cache; sinh hình/PDF từ KPI đã lưu, kiểm tra nội dung và bố cục. K01-K07 lần này kế thừa bảng đã commit; chưa chạy lại gzip/raw hoặc toàn pipeline. Phạm vi và hash đầu vào/đầu ra được ghi trong `reports/n5_provenance.json`.
+- **Kiểm chứng:** test công thức/mẫu số, ID dạng chuỗi, missing/outlier, cửa sổ calendar và coverage; đối chiếu 1.000 dự đoán với mapping và cache; sinh hình/PDF từ KPI đã lưu, kiểm tra nội dung và bố cục. K01-K07 lần này kế thừa bảng đã commit; chưa chạy lại gzip/raw hoặc toàn pipeline. Phạm vi và hash đầu vào/đầu ra được ghi trong `reports/reporting_provenance.json`.
 - **Giới hạn:** không tự tạo nhãn tay, dự đoán hoặc cache; bốn đầu ra N4 được lấy nguyên nội dung từ nhánh n4-llm-eval. Không bịa Accuracy/F1. Nhóm cần tự đọc, chạy lại và giải thích trước khi nộp.
 
 ## N5 — Cập nhật ngày 18/11/2026

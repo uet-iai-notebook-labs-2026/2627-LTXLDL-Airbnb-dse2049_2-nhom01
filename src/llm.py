@@ -489,7 +489,7 @@ def main():
     parser = argparse.ArgumentParser(description="Gán sentiment/aspect cho 1.000 review bằng Gemini.")
     parser.add_argument("--cache-only", action="store_true", help="Không gọi API, chỉ dùng cache.")
     parser.add_argument("--from-subset", action="store_true",
-                        help="Dùng subset của N2 khi chưa có reviews sau QA (chỉ để phát triển).")
+                        help="Dùng subset khi chưa có reviews sau QA (chỉ để phát triển).")
     parser.add_argument("--limit", type=int, default=None, help="Chỉ gửi tối đa N review chưa có cache.")
     parser.add_argument("--batch-size", type=int, default=None,
                         help="Số review mỗi request; tăng lên để tốn ít request (quota) hơn.")

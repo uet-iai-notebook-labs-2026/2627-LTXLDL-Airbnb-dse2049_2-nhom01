@@ -175,7 +175,7 @@ def load_assigned_reviews(config, paths, flag, *, allow_subset=False):
     """Return review_id, listing_id and text for reviews flagged 'x' in review_ids.csv.
 
     Reviews are identical across snapshots, so one record per review is read from
-    the latest snapshot. QA output from N3 is preferred; the raw subset is only
+    the latest snapshot. QA output is preferred; the raw subset is only
     used when ``allow_subset`` is set explicitly (development before QA exists).
     """
     if flag not in FLAG_COLUMNS:
@@ -199,7 +199,7 @@ def load_assigned_reviews(config, paths, flag, *, allow_subset=False):
         if not allow_subset:
             raise FileNotFoundError(f"Chưa có reviews sau QA: {paths.relative_to_root(source)}; chạy src.qa trước")
         source = paths.subset_reviews_file(snapshot)
-        LOGGER.warning("[N4] Chưa có reviews sau QA, tạm dùng subset: %s", paths.relative_to_root(source))
+        LOGGER.warning("[BASELINE] Chưa có reviews sau QA, tạm dùng subset: %s", paths.relative_to_root(source))
 
     reviews = pd.read_csv(source, dtype=str, keep_default_na=False)
     text_column = next(
@@ -264,7 +264,7 @@ def main():
 
     parser = argparse.ArgumentParser(description="Chạy baseline không dùng LLM.")
     parser.add_argument("--from-subset", action="store_true",
-                        help="Dùng subset của N2 khi chưa có reviews sau QA (chỉ để phát triển).")
+                        help="Dùng subset khi chưa có reviews sau QA (chỉ để phát triển).")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s", datefmt="%H:%M:%S")
     run(load_config(PATHS.rome_config), PATHS, allow_subset=args.from_subset)

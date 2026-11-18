@@ -1,12 +1,12 @@
-"""Run only N5 from existing QA artifacts, without network or LLM API calls."""
+"""Generate KPI tables, figures and the PDF report from processed artifacts."""
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
+from src import kpi, viz
 from src.config import load_config
 from src.paths import PATHS
-from src import kpi, viz
 
 
 def main():

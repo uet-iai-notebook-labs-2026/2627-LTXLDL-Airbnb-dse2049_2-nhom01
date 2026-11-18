@@ -1,4 +1,4 @@
-# Đặc tả KPI N5
+# Đặc tả KPI
 
 Stakeholder **đề xuất**, cần nhóm xác nhận: đơn vị vận hành lưu trú ngắn hạn tại Rome. Mục tiêu: mô tả nguồn cung trong tập ID được cấp, so sánh vùng, khả dụng và trải nghiệm khách. Không suy rộng toàn Rome.
 
@@ -17,7 +17,7 @@ Câu hỏi trung tâm đề xuất: Trong mẫu Rome được cấp, các vùng 
 
 K07 là tỷ lệ **không còn trống**: không đồng nghĩa công suất đặt phòng. Bốn cửa sổ ở bốn snapshot hướng đến các khoảng ngày tương lai khác nhau. Các tháng biên không nhất thiết đủ tháng. Không cộng các lịch trùng ngày giữa snapshot làm tổng booking.
 
-Giá chỉ phân tích ngày 2026-06-20; `kpi_by_snapshot.csv` không chứa cột giá. `price_quote_*` và estimated_revenue không dùng thay price. Các giá trị QA được giữ trong bảng nguồn; N5 chỉ lọc khi tính toán, không sửa dữ liệu N3.
+Giá chỉ phân tích ngày 2026-06-20; `kpi_by_snapshot.csv` không chứa cột giá. `price_quote_*` và estimated_revenue không dùng thay price. Các giá trị QA được giữ trong bảng nguồn; bước KPI chỉ lọc khi tính toán, không sửa dữ liệu sau QA.
 
 `kpi_by_neighbourhood.csv` bổ sung K01-K06 theo **neighbourhood_cleansed** ở mốc cuối; đây là phân nhóm hành chính khác với ô analysis_area do giảng viên cấp. Không gọi A01-A08 là quận. Số listing là số trong mẫu được giao; không suy ra thị phần hoặc tổng nguồn cung thành phố. Chọn mốc cuối bằng max(config.snapshots), không ghi cứng ngày trong code.
 
