@@ -1,4 +1,4 @@
-﻿review_id,sentiment,language,positive_aspects,negative_aspects,annotator,reviewer,notes
+review_id,sentiment,language,positive_aspects,negative_aspects,annotator,reviewer,notes
 14392036,mixed,en,location|cleanliness|host,noise,N1,N2,
 29664219,positive,en,host,,N1,N2,
 31632548,positive,en,location|cleanliness|host|noise,,N1,N2,
@@ -13,7 +13,7 @@
 82037239,positive,en,location|noise,,N1,N2,
 104943116,positive,en,location|cleanliness|host,,N1,N2,
 143269486,positive,en,location|host,,N1,N2,
-157453309,mixed,en,location|comfort,amenities,N1,N2,
+157453309,positive,en,location|comfort|amenities,,N1,N2,Duyệt: thang máy nhỏ được mô tả là tiện ích giúp mang hành lý.
 192734959,positive,en,location|cleanliness|host|space,,N1,N2,
 206000526,positive,en,location|cleanliness|host,,N1,N2,
 213472959,positive,en,cleanliness|host,,N1,N2,
@@ -72,7 +72,7 @@
 1199926451310684038,positive,en,location|comfort,,N4,N5,
 1201364000161525726,positive,en,location|cleanliness|host,,N4,N5,
 1203496789690575070,positive,en,amenities,,N4,N5,
-1245600889262497379,mixed,en,location|cleanliness|host|check_in|comfort|space,amenities,N4,N5,
+1245600889262497379,positive,en,location|cleanliness|host|check_in|comfort|space,,N4,N5,
 1247065089511672983,positive,en,location|host|check_in,,N4,N5,
 1251329266723298217,positive,en,location|cleanliness|host|comfort|amenities,,N4,N5,
 1270148979871759148,mixed,en,location,noise,N4,N5,
@@ -81,7 +81,7 @@
 1321694207334001189,positive,en,location|comfort|amenities,,N4,N5,
 1328910376186988891,positive,en,location|cleanliness|space,,N5,N1,
 1347731916400055280,positive,en,location|host|check_in,,N5,N1,
-1352905572436483766,positive,en,location|cleanliness,space,N5,N1,
+1352905572436483766,mixed,en,location|cleanliness,space,N5,N1,
 1363682637593490702,positive,en,location|cleanliness|host|value,,N5,N1,
 1363702994988827471,mixed,en,location|cleanliness,comfort|amenities|value,N5,N1,
 1387592534765386749,positive,en,location|cleanliness|comfort,,N5,N1,

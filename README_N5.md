@@ -16,7 +16,33 @@ Không gọi mạng hoặc Gemini. Đầu vào: listings/calendar sau QA của b
 
 Nếu chưa có dự đoán, dùng `--allow-missing-llm` để xem trước. Nếu có dự đoán thật chưa đủ, dùng `--allow-partial-llm`; bảng ghi coverage và partial. Mặc định yêu cầu đúng bộ ID và đủ kết quả hợp lệ, không dùng baseline thay LLM.
 
-## Cập nhật ngày 17/11/2026
+## Cập nhật nhãn tay ngày 18/11/2026
+
+Đã xuất tab **Gán nhãn** của Google Sheet nhóm và dùng `src.manual_labels` để tạo 100 nhãn chính và 15 nhãn gán chồng. Sau khi đọc lại nội dung, giữ `14392036` là `mixed` với `noise` bị chê. Trong `manual_labels.csv`, đổi `157453309` thành `positive` và chuyển `amenities` sang khía cạnh được khen vì khách mô tả thang máy giúp mang hành lý. Lý do duyệt được ghi vào cột `notes`.
+
+| Phép đo | Kết quả |
+|---|---:|
+| Accuracy baseline trên 100 nhãn chính | 91/100 (91%) |
+| Macro F1 baseline | 0,552 |
+| Accuracy LLM trên 100 nhãn chính | 99/100 (99%) |
+| Macro F1 LLM | 0,652 |
+| Nhãn chính sau duyệt khớp nhãn gán chồng ban đầu | 14/15 (93,3%) |
+| Cohen’s kappa giữa hai bộ nhãn trên | 0,000 |
+
+`manual_labels_overlap.csv` giữ 15 lượt gán độc lập. Trước khi duyệt lại `157453309`, mức khớp giữa hai bộ nhãn xuất từ Sheet là 13/15 (86,7%). Cả 15 nhãn của người gán chồng là `positive`, nên mức khớp quan sát bằng mức khớp kỳ vọng theo phân bố nhãn. 100 nhãn chính hiện gồm 86 `positive`, 14 `mixed` và 0 `negative`. Macro F1 dùng đủ ba lớp theo `src.evaluate`. Bảng phân tích lỗi ghi 1 review lệch sentiment và 52 review khớp sentiment nhưng lệch khía cạnh.
+
+Đã chạy lại KPI và báo cáo từ dữ liệu QA trong repo và 1.000 dự đoán đã lưu. Bảy bảng KPI khớp từng byte với bản trên nhánh. K08 là 10/1.000 (1%).
+
+Để tái tạo đánh giá và báo cáo từ hai CSV nhãn đã lưu trong repo, chạy tại gốc repo:
+
+```powershell
+python -m src.evaluate
+python run_n5.py
+```
+
+Khi xuất CSV từ Sheet lần nữa, đối chiếu hai quyết định duyệt trên trước khi chạy đánh giá để bản xuất không ghi đè nhãn đã duyệt.
+
+## Ảnh chụp ngày 17/11/2026 trước khi cập nhật nhãn
 
 - Nền `main`: `20189415fb20f516711ad86068aae4d848f8485a`.
 - Bổ sung đúng bốn đầu ra N4 đã có ở `n4-llm-eval` tại `901c0d578e8675fe3879f7617026a8e523e48e63`: `baseline_predictions.csv`, `llm_predictions.csv`, `llm_cache.jsonl` vào `data/processed/` và `reports/llm_cost_estimate.csv`. Nội dung giữ nguyên từ N4; không gọi lại mô hình.
@@ -32,4 +58,4 @@ Giữ `KPI_SPEC.md` (công thức), `n5_provenance.json` (kiểm tra hash), bả
 
 Bỏ các bản log/chụp trạng thái cũ: `n5_all_tests.txt`, `n5_reproduction_tests.txt`, `n5_strict_mode.txt`, `n5_validation.json`, `n5_handover.json`, `N5_FILES.txt`. Nội dung minh bạch AI của N5 được gộp vào `AI_USAGE.md`; bỏ `reports/AI_USAGE_N5.md`. Không commit log mới hoặc bản sao dữ liệu thô. Thay đổi được đưa lên nhánh riêng để nhóm review trước khi gộp vào main.
 
-Trước nộp: N4 xuất nhãn đã duyệt, chạy baseline/LLM evaluation và phân tích lỗi; chạy lại `python run_n5.py`. N1 hoàn thiện README/môi trường chung và kiểm tra `python run_pipeline.py --config configs/rome.yaml --skip-llm` trên clone sạch. Các phần này chưa được coi là đã hoàn tất trong cập nhật N5.
+Trước nộp, N1 hoàn thiện README và môi trường chung. Nhóm kiểm tra `python run_pipeline.py --config configs/rome.yaml --skip-llm` trên clone sạch và ghép phần N5 vào báo cáo chung.

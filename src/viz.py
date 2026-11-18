@@ -182,7 +182,7 @@ def make_report(paths, provenance):
         value = ('Chờ N4' if row.kpi_id == 'K08' else 'Không đủ dữ liệu') if pd.isna(row.value) else f'{row.value:,.2f} {row.unit}'
         rows.append([name, value, f'{int(row.denominator):,} / {row.status}'])
     y = table(rows, [190, 145, W-72-335], y)
-    text('<b>Trạng thái:</b> K01-K07 đã tính được; K08 chờ dự đoán LLM. Nhóm cần bàn giao nhãn tay đã duyệt và kết quả đánh giá. Đây là báo cáo phần N5 xem trước, chưa phải bản nộp cuối của toàn nhóm.' if preview else '<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM. Cần đọc kết quả cùng evaluation_metrics.csv và nhãn tay đã duyệt trước khi chốt báo cáo toàn nhóm.', y)
+    text('<b>Trạng thái:</b> K01-K07 đã tính được; K08 chờ dự đoán LLM. Nhóm cần bàn giao nhãn tay đã duyệt và kết quả đánh giá. Đây là báo cáo phần N5 xem trước, chưa phải bản nộp cuối của toàn nhóm.' if preview else ('<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM và có kết quả đánh giá trên nhãn tay. Xem trang 7 để đọc Accuracy, Macro F1 và đồng thuận.' if evaluated else '<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM. Đang chờ đánh giá trên nhãn tay.'), y)
 
     page('Đặc tả tám KPI', '02 - Công thức, grain, nguồn và chính sách missing / outlier')
     definitions = [
@@ -245,21 +245,38 @@ def make_report(paths, provenance):
     if paths.manual_labels_file.exists():
         labels = pd.read_csv(paths.manual_labels_file, dtype=str, keep_default_na=False)
         labelled = int(labels.sentiment.isin(['positive', 'mixed', 'negative']).sum())
-        y = text(f'<b>Nhãn tay trên repo:</b> {labelled}/{len(labels)} dòng đã có sentiment hợp lệ. Nhóm cần duyệt và xuất đủ nhãn chính thức trước khi đánh giá; không suy đoán tiến độ từ các file riêng chưa bàn giao.', y, 8.6)
+        y = text(f'<b>Nhãn chính:</b> {labelled}/{len(labels)} dòng có sentiment hợp lệ. So sánh nhãn chính hiện hành với nhãn gán chồng độc lập ban đầu.', y, 8.6)
     if paths.evaluation_metrics_file.exists():
         evaluation = pd.read_csv(paths.evaluation_metrics_file)
-        scores = evaluation[evaluation.metric.isin(['accuracy', 'macro_f1'])]
-        y = text('<b>Kết quả N4 bàn giao:</b> ' + '; '.join(f'{escape(str(r.method))} {escape(str(r.metric))}={float(r.value):.3f}' for r in scores.itertuples()) + '. Nguồn: evaluation_metrics.csv; N5 chỉ trình bày lại, không tự chạy đánh giá.', y, 8.3)
+        score_rows = evaluation[evaluation.metric.isin(['accuracy', 'macro_f1'])]
+        scores = score_rows.pivot(index='method', columns='metric', values='value')
+        model_results = '. '.join(
+            f'{escape(method)}: Accuracy {row.accuracy:.1%}, Macro F1 {row.macro_f1:.3f}'
+            for method, row in scores.iterrows()
+        )
+        y = text('<b>Đánh giá mô hình:</b> ' + model_results + '. Nguồn: evaluation_metrics.csv.', y, 8.3)
+        support = evaluation[evaluation.method.eq('llm') & evaluation.metric.eq('support')]
+        if not support.empty:
+            counts = ', '.join(f'{escape(row.label)}: {int(row.value)}' for row in support.itertuples())
+            absent = support.loc[support.value.eq(0), 'label'].tolist()
+            limit = ' Chưa thể đánh giá khả năng nhận diện lớp ' + escape(', '.join(absent)) + ' từ mẫu này.' if absent else ''
+            y = text(f'<b>Số nhãn chính theo lớp:</b> {counts}. Macro F1 được tính trên cả ba lớp theo mã đánh giá.{limit}', y, 8.3)
+        agreement = evaluation[evaluation.method.eq('annotator_agreement')].set_index('metric').value
+        if not agreement.empty:
+            total = int(agreement['n_overlap'])
+            matched = round(total * agreement['observed_agreement'])
+            y = text(f'<b>Khớp với nhãn gán chồng:</b> {matched}/{total} ({agreement["observed_agreement"]:.1%}). Cohen’s kappa = {agreement["cohen_kappa"]:.3f}.', y, 8.3)
     else:
         y = text('<b>Đánh giá mô hình:</b> chưa có evaluation_metrics.csv trên nền repo; chưa công bố Accuracy/F1. N4 cần xuất nhãn đã duyệt và bàn giao kết quả đánh giá, cache cùng phân tích lỗi.', y, 8.3)
-    text('N5 mặc định yêu cầu đủ dự đoán thành công. Chế độ xem trước phải dùng cờ tường minh; bảng LLM vắng dữ liệu giữ header, K08 để trống, không điền 0. Không dùng dự đoán baseline thay cho Gemini.', y, 8.3)
+    if preview:
+        text('Ở chế độ xem trước, K08 để trống khi thiếu dự đoán. Xem coverage trước khi dùng kết quả LLM.', y, 8.3)
 
     page('Bàn giao và tái lập', '08 - Q5: Có thể sử dụng kết quả ra sao và còn chờ gì?')
-    y = text(f'<b>Q5:</b> Có thể dùng K01-K07 mô tả mẫu, so sánh giá ở mốc cuối và theo dõi khả dụng. {highest.analysis_area} có giá trung vị cao nhất trong mẫu; cần kiểm soát loại phòng, sức chứa và vị trí trước khi khuyến nghị định giá. K08 mô tả dự đoán của mô hình; cần đánh giá bằng nhãn tay trước khi dùng làm khuyến nghị vận hành.', H-122)
+    y = text(f'<b>Q5:</b> Có thể dùng K01-K07 mô tả mẫu, so sánh giá ở mốc cuối và theo dõi khả dụng. {highest.analysis_area} có giá trung vị cao nhất trong mẫu; cần kiểm soát loại phòng, sức chứa và vị trí trước khi khuyến nghị định giá. K08 mô tả tỷ lệ mô hình dự đoán negative trong mẫu. Đọc cùng độ phủ và số nhãn theo lớp ở trang 7 trước khi dùng cho quyết định vận hành.', H-122)
     rows = [['Đầu việc', 'Trạng thái / bằng chứng'],
             ['N5 KPI và hình', '7 CSV KPI; 9 hình tự sinh; provenance JSON; giao diện run(config, paths)'],
             ['N5 kiểm tra', 'test_kpi.py: mẫu số, missing, ngoại lai, ID, coverage LLM; test_pipeline_outputs.py: artifact và số liệu thật'],
-            ['N4 còn chờ trên repo', 'CSV nhãn đã duyệt, evaluation và phân tích lỗi. LLM: ' + provenance['llm_status']],
+            ['Đánh giá N4', ('Xem evaluation_metrics.csv và llm_error_analysis.csv.' if evaluated else 'Chờ nhãn chính và kết quả đánh giá.') + ' Trạng thái LLM: ' + provenance['llm_status']],
             ['Nguồn KPI', 'K01-K07 từ QA; K08 từ LLM lưu sẵn. Xem phạm vi kiểm tra của lần cập nhật trong README_N5.md.'],
             ['Cần kiểm tra trước nộp', 'Chạy pipeline từ clone sạch, dùng cache không cần API key; kiểm tra báo cáo toàn nhóm tối đa 10 trang.'],
             ['Phạm vi', 'Báo cáo phần N5; bên đặt hàng và câu hỏi còn cần nhóm thống nhất.'],

@@ -1,4 +1,4 @@
-﻿review_id,sentiment,language,positive_aspects,negative_aspects,annotator,reviewer,notes
+review_id,sentiment,language,positive_aspects,negative_aspects,annotator,reviewer,notes
 1328910376186988891,positive,en,location,,N1,N5,
 1410087571814744982,positive,en,location,,N1,N5,
 1451421306227843442,positive,en,cleanliness|host|space,,N1,N5,
