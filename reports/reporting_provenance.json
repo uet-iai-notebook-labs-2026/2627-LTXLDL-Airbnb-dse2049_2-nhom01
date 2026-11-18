@@ -75,103 +75,107 @@
   "outputs": [
     {
       "path": "data/processed/kpi_summary.csv",
-      "sha256": "b887557b51751ee676bf01c1bade1862bb99030938275d706f88a3cafd6c09b4"
+      "sha256": "b0975a038e90b56e7a43e596d76cd69f471ef032cc56d0aaa1c9fdf7bd047343"
     },
     {
       "path": "data/processed/kpi_by_snapshot.csv",
-      "sha256": "30081d60868382c32f041fca9a8b8f667e6a6ce8d37396e52122798f01b64317"
+      "sha256": "d49e4b42153320f639e18a6512107477a47dd8474eb7ab03e81277f4a71990d5"
     },
     {
       "path": "data/processed/kpi_by_area.csv",
-      "sha256": "3c87ed6dd1f05a8ebab6db57d70d64c85e8309f2d90f94a3752558ab12644f68"
+      "sha256": "934d8ec0a71f0887f4c87624708e0e0669f3b3ce0b41c712e79103ca7f15a7fe"
     },
     {
       "path": "data/processed/kpi_by_neighbourhood.csv",
-      "sha256": "25b47c900ed11571864bfffc24b03e6fc0ddf96892dd554bff04afe0636cc97f"
+      "sha256": "0f96ad599fb083513ac18a028c7f1eb42d5bb6ec6c0b94802596cc1bc4019166"
     },
     {
       "path": "data/processed/kpi_calendar_month.csv",
-      "sha256": "dc2ba63b18021b99ac79e6d3d2ece53229e5ba4c3f89eabd64e5b8a577c0ab37"
+      "sha256": "7b1e5bbd549c41218abc7e202c2b4d270afd1504c62ce81bd20b112c8024ad32"
     },
     {
       "path": "data/processed/kpi_llm_sentiment.csv",
-      "sha256": "d23f8a1c59008b0795490d22d3a620971d2bd335ae890a3b0f9806bc8e7a3adb"
+      "sha256": "50bfbc7a1631c2562c61f8ff20e378eead5a2087a49327f2e73ce400d8db35e6"
     },
     {
       "path": "data/processed/kpi_llm_aspects.csv",
-      "sha256": "a13851426a03a0caefde6cd9bcc264669cf5415231a696ddeeda284663b8fcaf"
+      "sha256": "aa9fc9edcced4ae12b049177cd9ff7b9334eef175e27182748c01d584fed26d2"
     }
   ],
   "inputs": [
     {
       "path": "data/samples/listing_ids.csv",
-      "sha256": "39ec0d5ad54a6a587074aa9bb4824eaa1fe2710e8989176dfd71dc3743131ef0"
+      "sha256": "fe3e017fb99c3f1ceca7f55aed0473738e6b39b6b938ab44ba707c98a5b4c7ff"
     },
     {
       "path": "data/samples/review_ids.csv",
-      "sha256": "b2c3cec2a5d18b701cb85ec67da75f85956edb6448168deadd8d811cd897ee84"
+      "sha256": "f3a827ca336b68ccbcebcd787c6afceb3a783c953a73b2b355927b9d072f5ee1"
     },
     {
       "path": "data/samples/analysis_areas.csv",
-      "sha256": "c931212b7b8a2896eed854273b8e53834490202166119322f96160f63b14a7c9"
+      "sha256": "fb8f94216172c88eb3f468fb48835a55da45e20152f8dae746e6194d0148d916"
     },
     {
       "path": "data/processed/evaluation_metrics.csv",
-      "sha256": "91ffb311e1a2740be53a1829b42939ab00ad266aab83c47c7cb6cfab6ad48027"
+      "sha256": "e7f121c3d4706f38f62581aa0a3a96d7d8a94afcbbf2024b2ae8b2852272453f"
     },
     {
       "path": "data/samples/manual_labels.csv",
-      "sha256": "f5d601c4c1a3bae4b85e123c8c2c64ddfbce61b4e50977a8dcd153d9dfd04b3d"
+      "sha256": "02c6d324e8a6d311e543577389f6d889b2bd72a3f8ac02cb741f9e3761757664"
     },
     {
       "path": "data/samples/manual_labels_overlap.csv",
-      "sha256": "cb38c8054bad2c83afd6baf8e6835bca76c8eb7bc6291eae3f8829de8dd403e4"
+      "sha256": "6d2bf8dac69687fccfc6d2cd493ff588887383ceaf504b4a423fec82a4309b55"
     },
     {
       "path": "data/processed/listings_2025-09-14.csv.gz",
-      "sha256": "f89ed7932a93d8933d4a3a88a2e8efe8d186c6a48394afd18eb0b5b177068cb3"
+      "sha256": "3de7e84042f081c2d82883ac4219cf6b77ccd24484316428bf8b4dd4558866d4"
     },
     {
       "path": "data/processed/calendar_2025-09-14.csv.gz",
-      "sha256": "064fdcf5f6b6f01ebb50b4cdeca4d18ed42f5a463d81e590d227895a6fb595df"
+      "sha256": "425dabc0b708f30b32b485c7d337db9afc8480de8ddde6839ecb2857a6115902"
     },
     {
       "path": "data/processed/listings_2025-12-16.csv.gz",
-      "sha256": "5f4452a4e165fc901ab685ff15aac5db764e587368f930bd6b8f865a0fb3c1ee"
+      "sha256": "f4c86bc136e0640f0ed8ac3cdb919f3d09c1a088fe050540c4dcf814b7929c4e"
     },
     {
       "path": "data/processed/calendar_2025-12-16.csv.gz",
-      "sha256": "ca3621966304421c1d0328c1c5fd864b2ee9c4decef4c16277238b1c4f56930f"
+      "sha256": "5f954e6d66c5780327a6b1b0c1d8cc592da5228744fb2914aac757d18ce19fb4"
     },
     {
       "path": "data/processed/listings_2026-03-24.csv.gz",
-      "sha256": "fd4bde2d4e25da6352b31e5976086465e55523c40ad64bd13b93617ea8358036"
+      "sha256": "dc2936657a8722b12597389e859fa7646510c3eee20b345fadf3ddb6c6a338ce"
     },
     {
       "path": "data/processed/calendar_2026-03-24.csv.gz",
-      "sha256": "4f41b65f8a7e7fae8d7e518788e9c3094e09457b9486dcf9a76ac0e72ae8af8a"
+      "sha256": "d97b77933d348dad74d7f1187d4763d4a082723891490d7a4db28634158f4006"
     },
     {
       "path": "data/processed/listings_2026-06-20.csv.gz",
-      "sha256": "4f7cbf99cf57201306dc492cbf744e6b4bfcc8c41f18f436a0c37856a87472ed"
+      "sha256": "9a9bd4fdc4ba8fbd039b50fc40fae95270e95b41aef970214f80220383765fc5"
     },
     {
       "path": "data/processed/calendar_2026-06-20.csv.gz",
-      "sha256": "a73a349f4f9f52e0aa658330b128b815b732ccff9d37615e262f175e7195c246"
+      "sha256": "2144104dfe0c917c5586fda1e9050222c2246368124f475783436f3581a9f3fa"
     },
     {
       "path": "data/processed/llm_predictions.csv",
-      "sha256": "c6f7c8c18e18e07fa9b72b9b6a2b41ff9ad4904326fcc9f94020050527d43554"
+      "sha256": "48498b8e8f43b1726d66afefdb7b735daea72020ed4e0ff733f6de23d49504fa"
     }
   ],
   "sources": [
     {
       "path": "src/kpi.py",
-      "sha256": "c4386876fd0b507b976aae4363d39a8c7bc5f64893ddda040da34afa823d135c"
+      "sha256": "1ee4fd077980f952404a947f3a82abb406b5d6edea161bd786d156f7252dc03a"
     },
     {
       "path": "src/viz.py",
-      "sha256": "e2280e1c058f556a90ccbb7151c6ada009cbfbd547b32ee4cca4e839225149c6"
+      "sha256": "af9dd1c80d90f1137da3184c7fc718c4b7952577e0900fafdb76c8e437a791bc"
+    },
+    {
+      "path": "src/utils/hashing.py",
+      "sha256": "9347beac85649b68c9a566cac4be5f29396f41490a9df7dea352fa1b7f490b85"
     },
     {
       "path": "run_reporting.py",

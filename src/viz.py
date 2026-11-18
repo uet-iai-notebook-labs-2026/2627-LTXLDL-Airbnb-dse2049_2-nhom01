@@ -15,6 +15,7 @@ import pandas as pd
 
 from src.config import load_config
 from src.paths import PATHS
+from src.utils.hashing import portable_sha256
 
 BLUE, TEAL, ORANGE = '#234A74', '#168B86', '#D37F3F'
 
@@ -294,10 +295,9 @@ def run(config, paths):
     if provenance['config'] != config:
         raise ValueError('Config differs from KPI provenance: run src.kpi again')
     # Prevent changed inputs from being silently combined with stale KPI tables.
-    import hashlib
     for item in provenance['inputs'] + provenance['outputs'] + provenance.get('sources', []):
         p = paths.root / item['path']
-        if hashlib.sha256(p.read_bytes()).hexdigest() != item['sha256']:
+        if portable_sha256(p) != item['sha256']:
             raise ValueError(f'Input changed after KPI generation: {item["path"]}')
     make_plots(paths, provenance)
     make_report(paths, provenance)

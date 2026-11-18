@@ -1,5 +1,4 @@
 """Read-only integration checks on generated reporting artifacts, without API/raw."""
-import hashlib
 import json
 import unittest
 import tempfile
@@ -9,6 +8,7 @@ import pandas as pd
 from src.paths import PATHS
 from src.paths import ProjectPaths
 from src import viz
+from src.utils.hashing import portable_sha256
 
 
 class OutputTests(unittest.TestCase):
@@ -97,14 +97,16 @@ class OutputTests(unittest.TestCase):
             self.assertTrue(path.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
         provenance = json.loads((PATHS.reports_dir/'reporting_provenance.json').read_text(encoding='utf-8'))
         for item in provenance['inputs'] + provenance['outputs'] + provenance['sources']:
-            self.assertEqual(hashlib.sha256((PATHS.root/item['path']).read_bytes()).hexdigest(), item['sha256'])
+            self.assertEqual(portable_sha256(PATHS.root/item['path']), item['sha256'])
 
     def test_changed_input_stops_visualization_before_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
             paths = ProjectPaths(Path(directory))
             paths.reports_dir.mkdir(parents=True)
             (paths.root / 'source.csv').write_text('changed', encoding='utf-8')
-            metadata = dict(config={}, inputs=[dict(path='source.csv', sha256=hashlib.sha256(b'original').hexdigest())], outputs=[])
+            original = paths.root / 'original.csv'
+            original.write_text('original', encoding='utf-8')
+            metadata = dict(config={}, inputs=[dict(path='source.csv', sha256=portable_sha256(original))], outputs=[])
             (paths.reports_dir / 'reporting_provenance.json').write_text(json.dumps(metadata), encoding='utf-8')
             with patch.object(viz, 'make_plots') as plots:
                 with self.assertRaisesRegex(ValueError, 'Input changed'):

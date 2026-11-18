@@ -5,7 +5,6 @@ No raw/subset fallback, sampling, API call, price imputation or early price KPI.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import importlib.metadata
 import platform
@@ -16,6 +15,7 @@ import pandas as pd
 
 from src.config import load_config
 from src.paths import PATHS
+from src.utils.hashing import portable_sha256
 from src.utils.text import ASPECTS, SENTIMENTS, parse_aspects
 
 
@@ -272,10 +272,12 @@ def run(config, paths, *, allow_missing_llm=False, allow_partial_llm=False):
                     python_version=platform.python_version(),
                     packages={name: importlib.metadata.version(name) for name in ['pandas','numpy','matplotlib','reportlab','PyYAML']},
                     outputs=[dict(path=paths.kpi_file(name).relative_to(paths.root).as_posix(),
-                                  sha256=hashlib.sha256(paths.kpi_file(name).read_bytes()).hexdigest()) for name in artifacts],
-                    inputs=[dict(path=p.relative_to(paths.root).as_posix(), sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in inputs],
-                    sources=[dict(path=p.relative_to(paths.root).as_posix(), sha256=hashlib.sha256(p.read_bytes()).hexdigest())
-                             for p in [paths.root / 'src/kpi.py', paths.root / 'src/viz.py', paths.root / 'run_reporting.py'] if p.exists()])
+                                  sha256=portable_sha256(paths.kpi_file(name))) for name in artifacts],
+                    inputs=[dict(path=p.relative_to(paths.root).as_posix(), sha256=portable_sha256(p)) for p in inputs],
+                    sources=[dict(path=p.relative_to(paths.root).as_posix(), sha256=portable_sha256(p))
+                             for p in [paths.root / 'src/kpi.py', paths.root / 'src/viz.py',
+                                       paths.root / 'src/utils/hashing.py', paths.root / 'run_reporting.py']
+                             if p.exists()])
     (paths.reports_dir / 'reporting_provenance.json').write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf-8'
     )
