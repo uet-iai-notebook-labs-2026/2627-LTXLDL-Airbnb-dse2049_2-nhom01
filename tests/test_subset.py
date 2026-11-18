@@ -187,10 +187,14 @@ class SubsetTests(unittest.TestCase):
         }), encoding="utf-8")
 
         result = subprocess.run(
-            [sys.executable, "-m", "src.subset"], cwd=self.paths.root,
+            [sys.executable, "-X", "utf8", "-m", "src.subset"], cwd=self.paths.root,
             capture_output=True, text=True, encoding="utf-8", timeout=30,
         )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(
+            result.returncode,
+            0,
+            (result.stdout or "") + (result.stderr or ""),
+        )
         self.assertEqual(len(list(self.paths.subset_dir.glob("*.csv.gz"))), 12)
         for snapshot in config["snapshots"]:
             data = pd.read_csv(self.paths.subset_reviews_file(snapshot), dtype=str)
