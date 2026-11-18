@@ -277,7 +277,7 @@ def make_report(paths, provenance):
             ['N5 KPI và hình', '7 CSV KPI; 9 hình tự sinh; provenance JSON; giao diện run(config, paths)'],
             ['N5 kiểm tra', 'test_kpi.py: mẫu số, missing, ngoại lai, ID, coverage LLM; test_pipeline_outputs.py: artifact và số liệu thật'],
             ['Đánh giá N4', ('Xem evaluation_metrics.csv và llm_error_analysis.csv.' if evaluated else 'Chờ nhãn chính và kết quả đánh giá.') + ' Trạng thái LLM: ' + provenance['llm_status']],
-            ['Nguồn KPI', 'K01-K07 từ QA; K08 từ LLM lưu sẵn. Xem phạm vi kiểm tra của lần cập nhật trong README_N5.md.'],
+            ['Nguồn KPI', 'K01-K07 từ QA; K08 từ LLM lưu sẵn. Công thức và phạm vi kiểm tra được ghi trong reports/KPI_SPEC.md và reports/n5_provenance.json.'],
             ['Cần kiểm tra trước nộp', 'Chạy pipeline từ clone sạch, dùng cache không cần API key; kiểm tra báo cáo toàn nhóm tối đa 10 trang.'],
             ['Phạm vi', 'Báo cáo phần N5; bên đặt hàng và câu hỏi còn cần nhóm thống nhất.'],
             ['Nguồn yêu cầu', 'Trang đề bài môn học; configs/rome.yaml; ghi chú bàn giao N4 và QA N3'],
