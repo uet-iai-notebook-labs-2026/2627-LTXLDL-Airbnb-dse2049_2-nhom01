@@ -7,3 +7,17 @@
 - **Phần AI không làm:** không gán nhãn tay; 100 nhãn trong `data/samples/manual_labels.csv` do các thành viên tự gán theo guideline.
 - **Kiểm chứng:** chạy toàn bộ test (`unittest discover`), chạy baseline trên 1.000 review thật, đọc lại các dự đoán sai của baseline; tự kiểm tra công thức Accuracy / Macro F1 / Cohen's kappa bằng ví dụ tính tay trong `tests/test_evaluate.py`.
 - **Thành viên chịu trách nhiệm hiểu và giải thích:** Phúc (N4).
+
+## N5 — KPI, hình, báo cáo và rà soát ngày 17/11/2026
+
+- **Công cụ:** ChatGPT/Codex hỗ trợ viết và chỉnh `src/kpi.py`, `src/viz.py`, `run_n5.py`, test N5, đặc tả KPI, hướng dẫn và PDF; kiểm tra repo qua GitHub và chuẩn bị commit trên nhánh riêng theo yêu cầu của Long.
+- **Prompt then chốt:** hoàn thiện N5 từ repo nhóm; giá chỉ ở mốc cuối và ô trống là missing; giữ ID giảng viên cấp; chỉ commit file cần thiết và báo file thêm mới; gộp khai báo AI vào file chung, giảm log/bàn giao trùng lặp.
+- **Điểm đã sửa:** hướng dẫn và báo cáo cũ ghi chờ LLM trên main, trong khi nhánh N4 đã có đủ kết quả; thay bằng đầu ra thật đã lưu. Bỏ dẫn chiếu Excel riêng và các mốc bàn giao cũ; báo cáo đọc trạng thái nhãn tay từ CSV hiện có.
+- **Kiểm chứng:** test công thức/mẫu số, ID dạng chuỗi, missing/outlier, cửa sổ calendar và coverage; đối chiếu 1.000 dự đoán với mapping và cache; sinh hình/PDF từ KPI đã lưu, kiểm tra nội dung và bố cục. K01-K07 lần này kế thừa bảng đã commit; chưa chạy lại gzip/raw hoặc toàn pipeline. Phạm vi cụ thể ở README_N5.md.
+- **Giới hạn:** không tự tạo nhãn tay, dự đoán hoặc cache; bốn đầu ra N4 được lấy nguyên nội dung từ nhánh n4-llm-eval. Không bịa Accuracy/F1. Nhóm cần tự đọc, chạy lại và giải thích trước khi nộp.
+
+## N5 — Cập nhật ngày 18/11/2026
+
+- ChatGPT/Codex xuất bản Google Sheet nhóm đã sửa, chạy mã chuyển đổi nhãn sẵn có, tính lại đánh giá bằng dự đoán N4 và cập nhật phần trình bày kết quả trong PDF. Nhãn chính và nhãn gán chồng do nhóm nhập vào Sheet.
+- Kiểm chứng bằng bộ ID chính thức, đối chiếu hai CSV với bản trên nhánh N5, chạy lại KPI từ dữ liệu QA và kiểm tra Accuracy, Macro F1, đồng thuận, kết quả phân tích lỗi và bố cục PDF.
+- ChatGPT/Codex đọc lại hai review có bất đồng và đề xuất giữ nhãn của `14392036`, sửa nhãn chính của `157453309` theo ngữ cảnh về thang máy. Long yêu cầu áp dụng đề xuất vào repo. Đã chạy lại đánh giá và báo cáo theo nhãn chính đã cập nhật.

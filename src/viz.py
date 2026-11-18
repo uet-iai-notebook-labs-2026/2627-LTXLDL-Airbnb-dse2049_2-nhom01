@@ -122,6 +122,8 @@ def make_report(paths, provenance):
     llm = pd.read_csv(paths.kpi_file('llm_sentiment'))
     last = provenance['latest_snapshot']
     preview = provenance['status'] != 'complete'
+    evaluated = paths.evaluation_metrics_file.exists()
+    report_status = 'CHỜ LLM' if preview else ('ĐÃ CÓ ĐÁNH GIÁ' if evaluated else 'CHỜ ĐÁNH GIÁ MÔ HÌNH')
     c = canvas.Canvas(str(paths.final_report_file), pagesize=A4, invariant=1)
     c.setTitle('Inside Airbnb Rome - Báo cáo N5')
     c.setAuthor('DSE2049_02-nhom01 | N5')
@@ -138,7 +140,7 @@ def make_report(paths, provenance):
         c.setFillColor(colors.white); c.setFont('DV-Bold', 19); c.drawString(36, H-48, title)
         c.setFont('DV', 8.5); c.drawString(36, H-73, subtitle)
         c.setFillColor(colors.HexColor('#64748B')); c.setFont('DV', 7)
-        c.drawString(36, 24, f'DSE2049_02-nhom01 | Rome | EUR | {"BẢN XEM TRƯỚC - CHỜ LLM" if preview else "KẾT QUẢ ĐÃ TỔNG HỢP"}')
+        c.drawString(36, 24, f'DSE2049_02-nhom01 | Rome | EUR | {report_status}')
         c.drawRightString(W-36, 24, f'{page_number} / 8')
 
     def text(value, y, size=9.2):
@@ -177,10 +179,10 @@ def make_report(paths, provenance):
     names = ['Số listing', 'Tỷ lệ nguyên căn', 'Giá trung vị', 'Thiếu giá', 'Listing chưa có review', 'Số đêm tối thiểu trung vị', 'Ngày không còn trống', 'Review tiêu cực (LLM)']
     rows = [['KPI', 'Giá trị mốc cuối', 'Mẫu số / trạng thái']]
     for (_, row), name in zip(summary.iterrows(), names):
-        value = 'Chờ N4' if pd.isna(row.value) else f'{row.value:,.2f} {row.unit}'
+        value = ('Chờ N4' if row.kpi_id == 'K08' else 'Không đủ dữ liệu') if pd.isna(row.value) else f'{row.value:,.2f} {row.unit}'
         rows.append([name, value, f'{int(row.denominator):,} / {row.status}'])
     y = table(rows, [190, 145, W-72-335], y)
-    text('<b>Trạng thái:</b> K01-K07 đã tính được; K08 chờ dự đoán LLM. Excel nhóm gửi riêng đã điền đủ nhãn, còn cần N4 duyệt và xuất CSV chính thức. Đây là báo cáo phần N5 xem trước, chưa phải bản nộp cuối của toàn nhóm.' if preview else '<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM. Cần đọc kết quả cùng evaluation_metrics.csv và nhãn tay đã duyệt trước khi chốt báo cáo toàn nhóm.', y)
+    text('<b>Trạng thái:</b> K01-K07 đã tính được; K08 chờ dự đoán LLM. Nhóm cần bàn giao nhãn tay đã duyệt và kết quả đánh giá. Đây là báo cáo phần N5 xem trước, chưa phải bản nộp cuối của toàn nhóm.' if preview else ('<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM và có kết quả đánh giá trên nhãn tay. Xem trang 7 để đọc Accuracy, Macro F1 và đồng thuận.' if evaluated else '<b>Trạng thái:</b> đã tổng hợp đủ dự đoán LLM. Đang chờ đánh giá trên nhãn tay.'), y)
 
     page('Đặc tả tám KPI', '02 - Công thức, grain, nguồn và chính sách missing / outlier')
     definitions = [
@@ -240,32 +242,50 @@ def make_report(paths, provenance):
         overall = llm[llm.analysis_area.eq('ALL')]
         neg = overall[overall.sentiment.eq('negative')].iloc[0]
         y = text(f'<b>Q4:</b> Có {int(neg.valid_predictions)} dự đoán LLM hợp lệ trên {int(neg.expected_reviews)} review được cấp; coverage={neg.coverage_pct:.2f}%, negative={neg.share_pct:.2f}%. Trạng thái tổng hợp: {provenance["llm_status"]}. Chỉ công bố kết quả cùng coverage và chất lượng đánh giá nhãn tay.', y)
-    evidence = provenance.get('handover', {}).get('manual_labeling_evidence', {})
-    if evidence:
-        y = text(f'<b>Nhãn tay đã điền:</b> file Excel nhóm gửi riêng có {evidence["primary_count"]} nhãn chính và {evidence["overlap_count"]} nhãn gán chồng. Còn {len(evidence["sentiment_disagreement_review_ids"])} review bất đồng sentiment cần phân xử; CSV chính thức trên nền repo chưa được cập nhật. Không tự gán lại hoặc tự chốt nhãn thay nhóm.', y, 8.6)
+    if paths.manual_labels_file.exists():
+        labels = pd.read_csv(paths.manual_labels_file, dtype=str, keep_default_na=False)
+        labelled = int(labels.sentiment.isin(['positive', 'mixed', 'negative']).sum())
+        y = text(f'<b>Nhãn chính:</b> {labelled}/{len(labels)} dòng có sentiment hợp lệ. So sánh nhãn chính hiện hành với nhãn gán chồng độc lập ban đầu.', y, 8.6)
     if paths.evaluation_metrics_file.exists():
         evaluation = pd.read_csv(paths.evaluation_metrics_file)
-        scores = evaluation[evaluation.metric.isin(['accuracy', 'macro_f1'])]
-        y = text('<b>Kết quả N4 bàn giao:</b> ' + '; '.join(f'{escape(str(r.method))} {escape(str(r.metric))}={float(r.value):.3f}' for r in scores.itertuples()) + '. Nguồn: evaluation_metrics.csv; N5 chỉ trình bày lại, không tự chạy đánh giá.', y, 8.3)
+        score_rows = evaluation[evaluation.metric.isin(['accuracy', 'macro_f1'])]
+        scores = score_rows.pivot(index='method', columns='metric', values='value')
+        model_results = '. '.join(
+            f'{escape(method)}: Accuracy {row.accuracy:.1%}, Macro F1 {row.macro_f1:.3f}'
+            for method, row in scores.iterrows()
+        )
+        y = text('<b>Đánh giá mô hình:</b> ' + model_results + '. Nguồn: evaluation_metrics.csv.', y, 8.3)
+        support = evaluation[evaluation.method.eq('llm') & evaluation.metric.eq('support')]
+        if not support.empty:
+            counts = ', '.join(f'{escape(row.label)}: {int(row.value)}' for row in support.itertuples())
+            absent = support.loc[support.value.eq(0), 'label'].tolist()
+            limit = ' Chưa thể đánh giá khả năng nhận diện lớp ' + escape(', '.join(absent)) + ' từ mẫu này.' if absent else ''
+            y = text(f'<b>Số nhãn chính theo lớp:</b> {counts}. Macro F1 được tính trên cả ba lớp theo mã đánh giá.{limit}', y, 8.3)
+        agreement = evaluation[evaluation.method.eq('annotator_agreement')].set_index('metric').value
+        if not agreement.empty:
+            total = int(agreement['n_overlap'])
+            matched = round(total * agreement['observed_agreement'])
+            y = text(f'<b>Khớp với nhãn gán chồng:</b> {matched}/{total} ({agreement["observed_agreement"]:.1%}). Cohen’s kappa = {agreement["cohen_kappa"]:.3f}.', y, 8.3)
     else:
         y = text('<b>Đánh giá mô hình:</b> chưa có evaluation_metrics.csv trên nền repo; chưa công bố Accuracy/F1. N4 cần xuất nhãn đã duyệt và bàn giao kết quả đánh giá, cache cùng phân tích lỗi.', y, 8.3)
-    text('N5 mặc định yêu cầu đủ dự đoán thành công. Chế độ xem trước phải dùng cờ tường minh; bảng LLM vắng dữ liệu giữ header, K08 để trống, không điền 0. Không dùng dự đoán baseline thay cho Gemini.', y, 8.3)
+    if preview:
+        text('Ở chế độ xem trước, K08 để trống khi thiếu dự đoán. Xem coverage trước khi dùng kết quả LLM.', y, 8.3)
 
     page('Bàn giao và tái lập', '08 - Q5: Có thể sử dụng kết quả ra sao và còn chờ gì?')
-    y = text(f'<b>Q5:</b> Có thể dùng K01-K07 mô tả mẫu, so sánh giá ở mốc cuối và theo dõi khả dụng. {highest.analysis_area} có giá trung vị cao nhất trong mẫu; cần kiểm soát loại phòng, sức chứa và vị trí trước khi khuyến nghị định giá. Tiếp tục phân tích trải nghiệm khi đủ đầu ra N4.', H-122)
+    y = text(f'<b>Q5:</b> Có thể dùng K01-K07 mô tả mẫu, so sánh giá ở mốc cuối và theo dõi khả dụng. {highest.analysis_area} có giá trung vị cao nhất trong mẫu; cần kiểm soát loại phòng, sức chứa và vị trí trước khi khuyến nghị định giá. K08 mô tả tỷ lệ mô hình dự đoán negative trong mẫu. Đọc cùng độ phủ và số nhãn theo lớp ở trang 7 trước khi dùng cho quyết định vận hành.', H-122)
     rows = [['Đầu việc', 'Trạng thái / bằng chứng'],
-            ['N5 KPI và hình', '7 CSV KPI; 9 hình tự sinh (2 hình trạng thái khi chờ LLM); provenance JSON; giao diện run(config, paths)'],
+            ['N5 KPI và hình', '7 CSV KPI; 9 hình tự sinh; provenance JSON; giao diện run(config, paths)'],
             ['N5 kiểm tra', 'test_kpi.py: mẫu số, missing, ngoại lai, ID, coverage LLM; test_pipeline_outputs.py: artifact và số liệu thật'],
-            ['N4 còn chờ trên repo', 'Đủ dự đoán LLM, cache, CSV nhãn đã duyệt, evaluation và phân tích lỗi; Excel riêng đã điền đủ'],
-            ['Tái lập đã làm', 'Chạy từ các artifact QA đính kèm; hash SHA-256 đầu vào trong n5_provenance.json'],
-            ['Tái lập chưa làm', 'Chưa tải lại full raw và chạy pipeline từ clone sạch; ZIP không có raw/cache đầy đủ'],
-            ['Nền GitHub kiểm tra', provenance.get('base_commit') or 'Không có SHA nền trong n5_handover.json'],
+            ['Đánh giá N4', ('Xem evaluation_metrics.csv và llm_error_analysis.csv.' if evaluated else 'Chờ nhãn chính và kết quả đánh giá.') + ' Trạng thái LLM: ' + provenance['llm_status']],
+            ['Nguồn KPI', 'K01-K07 từ QA; K08 từ LLM lưu sẵn. Xem phạm vi kiểm tra của lần cập nhật trong README_N5.md.'],
+            ['Cần kiểm tra trước nộp', 'Chạy pipeline từ clone sạch, dùng cache không cần API key; kiểm tra báo cáo toàn nhóm tối đa 10 trang.'],
+            ['Phạm vi', 'Báo cáo phần N5; bên đặt hàng và câu hỏi còn cần nhóm thống nhất.'],
             ['Nguồn yêu cầu', 'Trang đề bài môn học; configs/rome.yaml; ghi chú bàn giao N4 và QA N3'],
     ]
     y = table(rows, [135, W-72-135], y)
-    y = text('<b>Một lệnh chạy N5 xem trước:</b><br/>python run_n5.py --allow-missing-llm<br/><b>Sau khi N4 bàn giao:</b> python run_n5.py<br/><b>Kiểm tra:</b> python -m unittest tests.test_kpi tests.test_pipeline_outputs -v', y, 8.4)
+    y = text('<b>Chạy N5 từ QA và LLM đã lưu:</b><br/>python run_n5.py<br/><b>Xem trước khi thiếu LLM:</b> thêm --allow-missing-llm<br/><b>Kiểm tra:</b> python -m unittest tests.test_kpi tests.test_pipeline_outputs -v', y, 8.4)
     y = text('<b>Truy vết:</b> Số liệu lấy từ kpi_*.csv, ranh giới ô từ analysis_areas.csv. n5_provenance.json ghi hash đầu vào, bảng KPI và mã N5. Đây là chạy riêng N5 từ QA, chưa thay thế kiểm thử toàn pipeline từ raw của nhóm.', y, 8.4)
-    text('<b>Nguồn:</b> Inside Airbnb (CC BY 4.0), bốn snapshot ghi ở trang 1. Yêu cầu môn học: courses.iaidev.com/programming-for-data-processing/2627-1/projects/project_airbnb.html. Câu hỏi Q1-Q5 và bên đặt hàng trong bản này là đề xuất cần nhóm thống nhất. Có hỗ trợ ChatGPT/Codex; xem reports/AI_USAGE_N5.md.', y, 7.9)
+    text('<b>Nguồn:</b> Inside Airbnb (CC BY 4.0), bốn snapshot ghi ở trang 1. Yêu cầu môn học: courses.iaidev.com/programming-for-data-processing/2627-1/projects/project_airbnb.html. Câu hỏi Q1-Q5 và bên đặt hàng trong bản này là đề xuất cần nhóm thống nhất. Có hỗ trợ ChatGPT/Codex; xem AI_USAGE.md.', y, 7.9)
     c.save()
 
 

@@ -1,9 +1,0 @@
-Expected failure: missing real LLM predictions; no outputs changed.
-Traceback (most recent call last):
-  File "/workspace/scratch/b21552b1e040/work/N5_Rome_moi/run_n5.py", line 29, in <module>
-    main()
-  File "/workspace/scratch/b21552b1e040/work/N5_Rome_moi/run_n5.py", line 22, in main
-    kpi.run(config, PATHS, allow_missing_llm=args.allow_missing_llm,
-  File "/workspace/scratch/b21552b1e040/work/N5_Rome_moi/src/kpi.py", line 235, in run
-    raise FileNotFoundError('Missing llm_predictions.csv; preview requires --allow-missing-llm')
-FileNotFoundError: Missing llm_predictions.csv; preview requires --allow-missing-llm

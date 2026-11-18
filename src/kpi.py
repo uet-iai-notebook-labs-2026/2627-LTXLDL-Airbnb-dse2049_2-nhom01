@@ -177,9 +177,7 @@ def run(config, paths, *, allow_missing_llm=False, allow_partial_llm=False):
     if len(assigned) != n_expected:
         raise ValueError('Incorrect number of assigned listing IDs')
     inputs = [assigned_path, reviews_path, areas_path]
-    handover_path = paths.reports_dir / 'n5_handover.json'
-    handover = json.loads(handover_path.read_text(encoding='utf-8')) if handover_path.exists() else {}
-    for optional in [handover_path, paths.evaluation_metrics_file, paths.manual_labels_file,
+    for optional in [paths.evaluation_metrics_file, paths.manual_labels_file,
                      paths.samples_dir / 'manual_labels_overlap.csv']:
         if optional.exists():
             inputs.append(optional)
@@ -268,8 +266,6 @@ def run(config, paths, *, allow_missing_llm=False, allow_partial_llm=False):
     metadata = dict(status='complete' if llm_status == 'complete' else 'preview', llm_status=llm_status,
                     latest_snapshot=latest, snapshots=snapshots, currency=config['currency'],
                     stakeholder='Proposed: Rome short-stay accommodation operator',
-                    base_commit=handover.get('base_commit'),
-                    handover=handover,
                     price_policy='Latest snapshot only; exclude missing, nonpositive and QA-flagged outliers; no imputation',
                     calendar_policy='[snapshot, snapshot+365 days); valid dates/states only; unavailable is not occupied',
                     config=config,

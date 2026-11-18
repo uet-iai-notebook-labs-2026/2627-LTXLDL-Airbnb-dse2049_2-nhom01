@@ -12,6 +12,33 @@ from src import viz
 
 
 class OutputTests(unittest.TestCase):
+    def test_llm_outputs_match_saved_predictions_and_assignment(self):
+        from src.kpi import read_strings, llm_metrics
+        from src.llm import load_cache
+        config = json.loads((PATHS.reports_dir/'n5_provenance.json').read_text())['config']
+        predictions = read_strings(PATHS.llm_predictions_file)
+        expected_s, expected_a = llm_metrics(
+            predictions,
+            read_strings(PATHS.root/config['sampling']['review_ids_file']),
+            read_strings(PATHS.root/config['sampling']['listing_ids_file']))
+        for name, expected in [('llm_sentiment', expected_s), ('llm_aspects', expected_a)]:
+            actual = pd.read_csv(PATHS.kpi_file(name))
+            pd.testing.assert_frame_equal(actual, expected, check_dtype=False)
+        summary = pd.read_csv(PATHS.kpi_file('summary'))
+        negative = expected_s[expected_s.analysis_area.eq('ALL') & expected_s.sentiment.eq('negative')].iloc[0]
+        self.assertEqual(summary.loc[summary.kpi_id.eq('K08'), 'value'].iloc[0], negative.share_pct)
+        records = load_cache(PATHS.root/config['llm']['cache_file'])
+        by_review = {}
+        for record in records.values():
+            by_review.setdefault(record['review_id'], []).append(record)
+        for prediction in predictions.to_dict('records'):
+            matches = [record for record in by_review.get(prediction['review_id'], [])
+                       if (record.get('model_version') or record['model']) == prediction['model']
+                       and record['prompt_version'] == prediction['prompt_version']]
+            self.assertTrue(any(all(record['result'][key] == prediction[key]
+                for key in ['sentiment', 'language', 'positive_aspects', 'negative_aspects'])
+                for record in matches), prediction['review_id'])
+
     def test_snapshot_assertions_and_no_price_time_series(self):
         temporal = pd.read_csv(PATHS.kpi_file('by_snapshot'))
         self.assertEqual(temporal.listing_count.tolist(), [1000]*4)
