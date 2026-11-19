@@ -385,7 +385,7 @@ Dự án có **120 unit test và integration test** (`unittest`). Các test khô
 
 **Lịch sử kiểm chứng (18/11/2026, phiên bản cũ):** clone repo sang thư mục mới, cài môi trường mới từ `requirements.txt` và chạy `python run_pipeline.py --skip-llm`. Tất cả các bước chạy thành công. KPI, biểu đồ, dự đoán, kết quả đánh giá và báo cáo sinh ra **trùng khớp** với bản đã commit (các file `.csv.gz` khác nhau ở mức byte chỉ do header gzip lưu thời điểm ghi; nội dung sau giải nén giống hệt). Sau khi chạy, 113/113 test đạt. Đây là kết quả của phiên bản cũ, không xác nhận clone sạch cho các thay đổi hiện tại.
 
-**Rà soát hiện tại (19/11/2026):** 120/120 test đạt trên máy phát triển; kiểm thử API dùng client giả lập. Chưa xác nhận clone sạch cho toàn bộ thay đổi story hiện tại. Sau khi commit đủ code và đầu ra, cần clone vào thư mục mới, dựng môi trường theo README, chạy pipeline và test; không dùng bản PDF cũ để đối chiếu phần story mới.
+**Rà soát hiện tại (19/11/2026):** Kiểm chứng ngày 19/11/2026 trên commit 7eef351: clone từ GitHub, tạo môi trường Python 3.13.7 mới, cài requirements và tải lại đủ raw. Pipeline chạy thành công với --config configs/rome.yaml --skip-llm; 120/120 test đạt trước và sau khi chạy. Các bảng CSV, dữ liệu sau giải nén và 13 biểu đồ khớp bản đã commit.
 
 ---
 
