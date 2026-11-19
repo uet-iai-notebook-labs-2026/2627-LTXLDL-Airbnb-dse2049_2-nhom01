@@ -9,7 +9,7 @@
     "2026-06-20"
   ],
   "currency": "EUR",
-  "stakeholder": "Proposed: Rome short-stay accommodation operator",
+  "stakeholder": "Proposed: Rome tourism management and promotion authority",
   "price_policy": "Latest snapshot only; exclude missing, nonpositive and QA-flagged outliers; no imputation",
   "calendar_policy": "[snapshot, snapshot+365 days); valid dates/states only; unavailable is not occupied",
   "config": {
@@ -62,120 +62,187 @@
       "sample_size": 1000,
       "cache_file": "data/processed/llm_cache.jsonl"
     },
-    "seed": 42
+    "seed": 42,
+    "story": {
+      "central_neighbourhood": "I Centro Storico",
+      "candidate_area": "A03",
+      "comparison_areas": [
+        "A04",
+        "A08"
+      ]
+    }
   },
   "python_version": "3.13.7",
   "packages": {
     "pandas": "2.2.3",
     "numpy": "2.3.5",
     "matplotlib": "3.10.8",
-    "reportlab": "4.4.9",
     "PyYAML": "6.0.3"
   },
   "outputs": [
     {
       "path": "data/processed/kpi_summary.csv",
-      "sha256": "b887557b51751ee676bf01c1bade1862bb99030938275d706f88a3cafd6c09b4"
+      "sha256": "b0975a038e90b56e7a43e596d76cd69f471ef032cc56d0aaa1c9fdf7bd047343"
     },
     {
       "path": "data/processed/kpi_by_snapshot.csv",
-      "sha256": "30081d60868382c32f041fca9a8b8f667e6a6ce8d37396e52122798f01b64317"
+      "sha256": "d49e4b42153320f639e18a6512107477a47dd8474eb7ab03e81277f4a71990d5"
     },
     {
       "path": "data/processed/kpi_by_area.csv",
-      "sha256": "3c87ed6dd1f05a8ebab6db57d70d64c85e8309f2d90f94a3752558ab12644f68"
+      "sha256": "934d8ec0a71f0887f4c87624708e0e0669f3b3ce0b41c712e79103ca7f15a7fe"
     },
     {
       "path": "data/processed/kpi_by_neighbourhood.csv",
-      "sha256": "25b47c900ed11571864bfffc24b03e6fc0ddf96892dd554bff04afe0636cc97f"
+      "sha256": "0f96ad599fb083513ac18a028c7f1eb42d5bb6ec6c0b94802596cc1bc4019166"
     },
     {
       "path": "data/processed/kpi_calendar_month.csv",
-      "sha256": "dc2ba63b18021b99ac79e6d3d2ece53229e5ba4c3f89eabd64e5b8a577c0ab37"
+      "sha256": "7b1e5bbd549c41218abc7e202c2b4d270afd1504c62ce81bd20b112c8024ad32"
     },
     {
       "path": "data/processed/kpi_llm_sentiment.csv",
-      "sha256": "d23f8a1c59008b0795490d22d3a620971d2bd335ae890a3b0f9806bc8e7a3adb"
+      "sha256": "50bfbc7a1631c2562c61f8ff20e378eead5a2087a49327f2e73ce400d8db35e6"
     },
     {
       "path": "data/processed/kpi_llm_aspects.csv",
-      "sha256": "a13851426a03a0caefde6cd9bcc264669cf5415231a696ddeeda284663b8fcaf"
+      "sha256": "aa9fc9edcced4ae12b049177cd9ff7b9334eef175e27182748c01d584fed26d2"
+    },
+    {
+      "path": "data/processed/kpi_story_locations.csv",
+      "sha256": "a92fd716f53cafcfb740020be1a2c1e3de622b5a84b0ceee2460974e7865c965"
+    },
+    {
+      "path": "data/processed/kpi_story_groups.csv",
+      "sha256": "af662f8b29249127264d7b7b25fbe48d8f586a967adcf588038507ef4928abd9"
+    },
+    {
+      "path": "data/processed/kpi_story_candidates.csv",
+      "sha256": "eaccd3b237f6855fa90fa18a622683b13fa36d93dd18adb797ab3a857803db40"
+    },
+    {
+      "path": "data/processed/kpi_story_occupancy.csv",
+      "sha256": "69c03ce8c9fbfc3d7aceb8bebd9685957b6264a36c68d7c0d202f605b64c213e"
+    },
+    {
+      "path": "data/processed/kpi_story_llm_aspects.csv",
+      "sha256": "a7264d1fd56b92ca2fafaa6e217c53ddeee64860523bc35752082dd4ba7cc52a"
+    },
+    {
+      "path": "data/processed/kpi_story_llm_coverage.csv",
+      "sha256": "2823366fbe07cdd48d6acc06fe60ea3d327b61a2f4290fddea56322d414a44a5"
+    },
+    {
+      "path": "data/processed/kpi_story_city_cost.csv",
+      "sha256": "6a838c65aef8a3e4e6d7f327a88e443b431190c1ad0f6577d6ef8813348f2880"
     }
   ],
   "inputs": [
     {
       "path": "data/samples/listing_ids.csv",
-      "sha256": "39ec0d5ad54a6a587074aa9bb4824eaa1fe2710e8989176dfd71dc3743131ef0"
+      "sha256": "fe3e017fb99c3f1ceca7f55aed0473738e6b39b6b938ab44ba707c98a5b4c7ff"
     },
     {
       "path": "data/samples/review_ids.csv",
-      "sha256": "b2c3cec2a5d18b701cb85ec67da75f85956edb6448168deadd8d811cd897ee84"
+      "sha256": "f3a827ca336b68ccbcebcd787c6afceb3a783c953a73b2b355927b9d072f5ee1"
     },
     {
       "path": "data/samples/analysis_areas.csv",
-      "sha256": "c931212b7b8a2896eed854273b8e53834490202166119322f96160f63b14a7c9"
+      "sha256": "fb8f94216172c88eb3f468fb48835a55da45e20152f8dae746e6194d0148d916"
     },
     {
       "path": "data/processed/evaluation_metrics.csv",
-      "sha256": "91ffb311e1a2740be53a1829b42939ab00ad266aab83c47c7cb6cfab6ad48027"
+      "sha256": "e7f121c3d4706f38f62581aa0a3a96d7d8a94afcbbf2024b2ae8b2852272453f"
     },
     {
       "path": "data/samples/manual_labels.csv",
-      "sha256": "f5d601c4c1a3bae4b85e123c8c2c64ddfbce61b4e50977a8dcd153d9dfd04b3d"
+      "sha256": "02c6d324e8a6d311e543577389f6d889b2bd72a3f8ac02cb741f9e3761757664"
     },
     {
       "path": "data/samples/manual_labels_overlap.csv",
-      "sha256": "cb38c8054bad2c83afd6baf8e6835bca76c8eb7bc6291eae3f8829de8dd403e4"
+      "sha256": "6d2bf8dac69687fccfc6d2cd493ff588887383ceaf504b4a423fec82a4309b55"
     },
     {
       "path": "data/processed/listings_2025-09-14.csv.gz",
-      "sha256": "f89ed7932a93d8933d4a3a88a2e8efe8d186c6a48394afd18eb0b5b177068cb3"
+      "sha256": "8ba55cc2bd76d64fed18a081940b4ea4b0593aa777b91c68ff2c4a1b4a6e69a6"
     },
     {
       "path": "data/processed/calendar_2025-09-14.csv.gz",
-      "sha256": "064fdcf5f6b6f01ebb50b4cdeca4d18ed42f5a463d81e590d227895a6fb595df"
+      "sha256": "96cf6f2d1836ae1f807f5ed520d5e873f7a4fa3c69208e986430686c23698a36"
     },
     {
       "path": "data/processed/listings_2025-12-16.csv.gz",
-      "sha256": "5f4452a4e165fc901ab685ff15aac5db764e587368f930bd6b8f865a0fb3c1ee"
+      "sha256": "7884e81c8e3d4a3aceea9b6f62717457af108746130be5704f26ee704898842b"
     },
     {
       "path": "data/processed/calendar_2025-12-16.csv.gz",
-      "sha256": "ca3621966304421c1d0328c1c5fd864b2ee9c4decef4c16277238b1c4f56930f"
+      "sha256": "31a8a9c25247fe08ac44ef8202a575a0a960e5d91f18b733e2bce97a81b839c7"
     },
     {
       "path": "data/processed/listings_2026-03-24.csv.gz",
-      "sha256": "fd4bde2d4e25da6352b31e5976086465e55523c40ad64bd13b93617ea8358036"
+      "sha256": "14c833a2d50d2e4d21f4daa9dd5c5c49871594a56318805d212942051bca102a"
     },
     {
       "path": "data/processed/calendar_2026-03-24.csv.gz",
-      "sha256": "4f41b65f8a7e7fae8d7e518788e9c3094e09457b9486dcf9a76ac0e72ae8af8a"
+      "sha256": "7e04bc92a8b335a57ce95bc4d097bcfd610c27346ae2ba61a15e8cd86aea6bef"
     },
     {
       "path": "data/processed/listings_2026-06-20.csv.gz",
-      "sha256": "4f7cbf99cf57201306dc492cbf744e6b4bfcc8c41f18f436a0c37856a87472ed"
+      "sha256": "69c52ba0bc31904caef77e4c2bb2a5608b6b24060e4b073e81b6832bb8336623"
     },
     {
       "path": "data/processed/calendar_2026-06-20.csv.gz",
-      "sha256": "a73a349f4f9f52e0aa658330b128b815b732ccff9d37615e262f175e7195c246"
+      "sha256": "e0f1386f5f22c43586fdbb794f97e3a9557448b115613408efa69fde0ebe1e84"
     },
     {
       "path": "data/processed/llm_predictions.csv",
-      "sha256": "c6f7c8c18e18e07fa9b72b9b6a2b41ff9ad4904326fcc9f94020050527d43554"
+      "sha256": "48498b8e8f43b1726d66afefdb7b735daea72020ed4e0ff733f6de23d49504fa"
+    },
+    {
+      "path": "reports/qa_report.csv",
+      "sha256": "82910e57486576299cc09fcc1ce966d0090c26134b11ff1c4d96a3cfea327bb2"
+    },
+    {
+      "path": "reports/llm_cost_estimate.csv",
+      "sha256": "e329f221ea43feed1bd0e383416dc019283e445eaf85509214b37cd5caef7399"
+    },
+    {
+      "path": "reports/llm_error_analysis.csv",
+      "sha256": "f288505f5e4f46d614b777ce26894784f63c4ce7d7c20afeca22f4379538aa75"
+    },
+    {
+      "path": "README.md",
+      "sha256": "e9bb55cf4805c0deb7727860b4f282ea99e0362b5d54bafa83d42301d106df1e"
     }
   ],
   "sources": [
     {
       "path": "src/kpi.py",
-      "sha256": "c4386876fd0b507b976aae4363d39a8c7bc5f64893ddda040da34afa823d135c"
+      "sha256": "8920ed216c1a102e8576fc7b482059de2a341bff99e3894778c4d61b4b87cd6d"
     },
     {
       "path": "src/viz.py",
-      "sha256": "e2280e1c058f556a90ccbb7151c6ada009cbfbd547b32ee4cca4e839225149c6"
+      "sha256": "2e1961bd2ecdba645722bbfd4f7f3755def2e1e340e6859bb3b08b3d338c1506"
+    },
+    {
+      "path": "src/qa.py",
+      "sha256": "548a76de2af88488a2f6b492944ca05c13e83b5e3b2dda2ebb3aa228d6e318bb"
+    },
+    {
+      "path": "src/utils/hashing.py",
+      "sha256": "9347beac85649b68c9a566cac4be5f29396f41490a9df7dea352fa1b7f490b85"
+    },
+    {
+      "path": "src/story.py",
+      "sha256": "f4c23a7fa128bf547f3359692402ba56fb1cf5e750f4fcf233af076e3dd70bd7"
+    },
+    {
+      "path": "src/story_viz.py",
+      "sha256": "b5d5f32a66d1feb940918760b2cea867375ed468a77ca91e23232fc63c8ac4d7"
     },
     {
       "path": "run_reporting.py",
-      "sha256": "39281cddec11369031437668b5abf9c9ae3cc87a881f0d047b81ffec0b841d47"
+      "sha256": "454bd8ed275294c5c15229e353bc132242cfc255fda1764576c301d63a0bc261"
     }
   ]
 }

@@ -69,7 +69,7 @@ Các cột còn lại (75 cột) giữ nguyên giá trị từ Inside Airbnb, QA
 | minimum_nights | int64 | Số đêm tối thiểu của ngày đó | ô rỗng: NaN, không gắn cờ; ô có giá trị không đọc được: NaN, gắn cờ flag_bad_number |
 | maximum_nights | int64 | Số đêm tối đa của ngày đó | ô rỗng: NaN, không gắn cờ; ô có giá trị không đọc được: NaN, gắn cờ flag_bad_number |
 | flag_bad_date | bool | True nếu date có giá trị nhưng không đúng ISO (ô rỗng không tính) | không thiếu |
-| flag_date_outside_window | bool | True nếu date nằm ngoài 365 ngày kể từ ngày chụp | không thiếu |
+| flag_date_outside_window | bool | True nếu date < snapshot hoặc date >= snapshot + 365 ngày; cửa sổ [snapshot, snapshot+365) | không thiếu |
 | flag_bad_available | bool | True nếu available không phải t hoặc f (kể cả ô rỗng) | không thiếu |
 | flag_bad_number | bool | True nếu một ô số có giá trị nhưng không đọc được (ô rỗng không tính) | không thiếu |
 | flag_minnights_outlier | bool | True nếu minimum_nights vượt qa.minimum_nights_max | không thiếu |

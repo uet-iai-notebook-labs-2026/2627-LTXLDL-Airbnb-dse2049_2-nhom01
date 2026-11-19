@@ -1,4 +1,4 @@
-"""Generate KPI tables, figures and the PDF report from processed artifacts."""
+"""Generate KPI tables and figures for a separately authored report."""
 from __future__ import annotations
 
 import argparse
@@ -22,7 +22,7 @@ def main():
     kpi.run(config, PATHS, allow_missing_llm=args.allow_missing_llm,
             allow_partial_llm=args.allow_partial_llm)
     viz.run(config, PATHS)
-    print(f'Report: {PATHS.final_report_file}')
+    print(f'KPI tables: {PATHS.processed_dir}; figures: {PATHS.figures_dir}')
 
 
 if __name__ == '__main__':

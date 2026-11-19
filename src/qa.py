@@ -64,7 +64,7 @@ COLUMN_NOTES = {
         "minimum_nights": ("Số đêm tối thiểu của ngày đó", BLANK_NUMBER),
         "maximum_nights": ("Số đêm tối đa của ngày đó", BLANK_NUMBER),
         "flag_bad_date": ("True nếu date có giá trị nhưng không đúng ISO (ô rỗng không tính)", "không thiếu"),
-        "flag_date_outside_window": ("True nếu date nằm ngoài 365 ngày kể từ ngày chụp", "không thiếu"),
+        "flag_date_outside_window": ("True nếu date < snapshot hoặc date >= snapshot + 365 ngày; cửa sổ [snapshot, snapshot+365)", "không thiếu"),
         "flag_bad_available": ("True nếu available không phải t hoặc f (kể cả ô rỗng)", "không thiếu"),
         "flag_bad_number": ("True nếu một ô số có giá trị nhưng không đọc được (ô rỗng không tính)", "không thiếu"),
         "flag_minnights_outlier": ("True nếu minimum_nights vượt qa.minimum_nights_max", "không thiếu"),
@@ -211,7 +211,9 @@ def _qa_listings(frame, snapshot, config, report, changes, require_price=True):
               f"price <= 0 hoặc price > {price_max}",
               "gắn cờ flag_price_outlier, không xóa",
               "Giá không dương là lỗi; giá rất cao có thể là nhập sai hoặc giá chặn đặt phòng",
-              outlier.sum(), "trung vị price (EUR)", price.median(), price[~outlier].median())
+              outlier.sum(), "trung vị price (EUR)",
+              price.median() if price.notna().any() else float('nan'),
+              price[~outlier].median() if price[~outlier].notna().any() else float('nan'))
     bad_number = pd.Series(False, index=frame.index)
     for column in NUMBER_COLUMNS:
         old = frame[column]
@@ -322,14 +324,15 @@ def _qa_calendar(frame, snapshot, config, report, changes):
               "gắn cờ flag_bad_date, giữ nguyên giá trị",
               "Ngày phải đúng ISO để nhóm theo thời gian", bad_date.sum())
     start = pd.Timestamp(snapshot)
-    outside = ((date < start) | (date > start + pd.Timedelta(days=CALENDAR_WINDOW_DAYS))).fillna(False)
+    outside = ((date < start) | (date >= start + pd.Timedelta(days=CALENDAR_WINDOW_DAYS))).fillna(False)
     frame["flag_date_outside_window"] = outside
     _add_rule(report, snapshot, "calendar", "date_outside_window", "date",
-              f"date trước ngày chụp hoặc sau ngày chụp {CALENDAR_WINDOW_DAYS} ngày",
+              f"date < snapshot hoặc date >= snapshot + {CALENDAR_WINDOW_DAYS} ngày",
               "gắn cờ flag_date_outside_window, không xóa",
               "Lịch bắt đầu từ ngày cào (last_scraped) chứ không phải ngày chụp, "
               "nên có ngày nằm ngoài cửa sổ 365 ngày của snapshot",
-              outside.sum())
+              outside.sum(), "số ngày có date hợp lệ trong cửa sổ [snapshot, snapshot+365)",
+              int(date.notna().sum()), int((date.notna() & ~outside).sum()))
     old = frame["available"]
     available = old.str.strip().str.lower().map({"t": True, "f": False})
     bad_available = available.isna()
@@ -341,7 +344,7 @@ def _qa_calendar(frame, snapshot, config, report, changes):
               "available không phải t hoặc f",
               "đổi t/f thành True/False; giá trị khác đặt NaN, gắn cờ flag_bad_available, "
               "ghi giá trị cũ vào qa_changes.csv",
-              "Cột này phải là đúng/sai để tính tỷ lệ lấp đầy", bad_available.sum())
+              "Cột này phải là đúng/sai để tính tỷ lệ ngày còn trống; không phải occupancy", bad_available.sum())
     bad_number = pd.Series(False, index=frame.index)
     for column in ["minimum_nights", "maximum_nights"]:
         old = frame[column]
@@ -356,12 +359,14 @@ def _qa_calendar(frame, snapshot, config, report, changes):
     frame["flag_bad_number"] = bad_number
     nights_outlier = (frame["minimum_nights"] > nights_max).fillna(False).astype(bool)
     frame["flag_minnights_outlier"] = nights_outlier
+    eligible = date.notna() & ~outside & available.notna()
     _add_rule(report, snapshot, "calendar", "minnights_outlier", "minimum_nights",
               f"minimum_nights > {nights_max}",
-              "gắn cờ flag_minnights_outlier, không xóa",
+              "gắn cờ flag_minnights_outlier, không xóa; metric_after chỉ mô phỏng loại cờ này, không phải chính sách lọc K07",
               "Hơn một năm tối thiểu thì ngày đó gần như không thể đặt",
-              nights_outlier.sum(), "tỷ lệ ngày còn trống",
-              available.astype("float").mean(), available[~nights_outlier].astype("float").mean())
+              nights_outlier.sum(), "tỷ lệ ngày còn trống (0-1; mô phỏng loại ngoại lai minimum_nights)",
+              available[eligible].astype("float").mean(),
+              available[eligible & ~nights_outlier].astype("float").mean())
 
     duplicate = frame.duplicated(["snapshot", "listing_id", "date"], keep="first")
     frame["flag_duplicate"] = duplicate

@@ -1,8 +1,8 @@
 # Đặc tả KPI
 
-Stakeholder **đề xuất**, cần nhóm xác nhận: đơn vị vận hành lưu trú ngắn hạn tại Rome. Mục tiêu: mô tả nguồn cung trong tập ID được cấp, so sánh vùng, khả dụng và trải nghiệm khách. Không suy rộng toàn Rome.
+Stakeholder giả định: Cơ quan quản lý và xúc tiến du lịch Rome. Mục tiêu: sàng lọc địa bàn lưu trú ngoài Centro Storico để ưu tiên khảo sát, dựa trên giá, sức hút ước tính và trải nghiệm trong tập ID được cấp. Không suy rộng toàn Rome.
 
-Câu hỏi trung tâm đề xuất: Trong mẫu Rome được cấp, các vùng khác nhau thế nào về giá, khả năng cung ứng và trải nghiệm khách, và đâu là điểm cần ưu tiên cải thiện?
+Câu hỏi trung tâm: Vùng ngoài Centro Storico nào là ứng viên đáng ưu tiên khảo sát cho chương trình thí điểm lưu trú bổ trợ? A03 là kết quả lựa chọn khám phá, không phải yêu cầu có sẵn từ bên đặt hàng.
 
 | Mã | Tên, công thức | Người dùng / mục tiêu | Nguồn | Grain / đơn vị | Missing và outlier |
 |---|---|---|---|---|---|
@@ -16,6 +16,8 @@ Câu hỏi trung tâm đề xuất: Trong mẫu Rome được cấp, các vùng 
 | K08 | 100 × số negative / số LLM status=ok | Chăm sóc khách / theo dõi review tiêu cực | llm_predictions + mapping ID | review và vùng / % | Đúng 1.000 cờ LLM; báo coverage; thiếu không điền 0; mặc định đòi đủ kết quả |
 
 K07 là tỷ lệ **không còn trống**: không đồng nghĩa công suất đặt phòng. Bốn cửa sổ ở bốn snapshot hướng đến các khoảng ngày tương lai khác nhau. Các tháng biên không nhất thiết đủ tháng. Không cộng các lịch trùng ngày giữa snapshot làm tổng booking.
+
+QA và KPI đều sử dụng cửa sổ nửa mở `[snapshot, snapshot + 365 ngày)`: ngày biên trên bị loại. `date_outside_window` ghi số dòng ngoài cửa sổ và số ngày có date hợp lệ trước/sau. K07 còn yêu cầu available hợp lệ. Cờ minimum_nights không bị loại khỏi K07. `metric_before/metric_after` của calendar `minnights_outlier` chỉ mô phỏng tỷ lệ còn trống (0-1) nếu bỏ cờ, không phải kết quả lọc thực tế của pipeline; tên metric và action ghi rõ sự khác biệt này.
 
 Giá chỉ phân tích ngày 2026-06-20; `kpi_by_snapshot.csv` không chứa cột giá. `price_quote_*` và estimated_revenue không dùng thay price. Các giá trị QA được giữ trong bảng nguồn; bước KPI chỉ lọc khi tính toán, không sửa dữ liệu sau QA.
 
@@ -35,4 +37,35 @@ K08 nối vùng bằng listing_id dạng chuỗi và đối chiếu mapping revi
 | llm/sentiment.png | kpi_llm_sentiment.csv | K08 và phân phối sentiment |
 | llm/negative_aspects.png | kpi_llm_aspects.csv | Bổ sung K08 |
 
-`src.viz` không tự tính lại KPI từ listing/calendar. Sơ đồ ô lấy trực tiếp ranh giới giảng viên cấp; không tự gán lại vùng bằng tọa độ. Báo cáo ghi Q1-Q5 là câu hỏi đề xuất, không giả định chúng đã được giảng viên/nhóm duyệt.
+`src.viz` không tự tính lại KPI từ listing/calendar. Sơ đồ ô lấy trực tiếp ranh giới giảng viên cấp; không tự gán lại vùng bằng tọa độ.
+
+## Câu chuyện lưu trú ngoài Centro Storico
+
+Bên đặt hàng giả định của báo cáo hiện tại: Cơ quan quản lý và xúc tiến du lịch Rome.
+Bộ K01-K08 được giữ làm kiểm tra nền. Bảy chỉ số S01-S07 dùng cho quyết định sàng lọc:
+
+- S01: median price sau khi loại missing, nonpositive và flag_price_outlier; EUR/đêm, chỉ snapshot cuối.
+- S02: median của price/accommodates hợp lệ; EUR/chỗ tối đa, không phải giá thực trả mỗi khách.
+- S03: 100 × mean(estimated_occupancy_l365d)/365; đơn vị %, mẫu số là listing có số đêm hợp lệ trong [0,365]. Đây là số liệu mô hình hóa, không phải booking quan sát.
+- S04: median review_scores_value; thang 5; loại missing và công bố n, Q1, Q3.
+- S05: 100 × listing có host_is_superhost=t / listing có trạng thái t/f. Không phải tỷ lệ chủ nhà duy nhất.
+- S06/S07: 100 × review có location trong positive/negative_aspects / review LLM status=ok của nhóm. Một review có thể chứa nhiều aspect; không dùng baseline thay LLM.
+
+Centro Storico: neighbourhood_cleansed đúng bằng cấu hình story.central_neighbourhood.
+Ứng viên outer: analysis_area đúng bằng story.candidate_area, loại Centro.
+Other_outer: toàn bộ phần ngoài Centro còn lại. Ba nhóm là phân hoạch, không chồng lấn.
+Các phép so sánh giá sử dụng cùng quy tắc ngoại lai K03; các tỷ lệ tính riêng từng mẫu số.
+Sàng lọc là khám phá trên cùng mẫu, chưa phải kiểm định độc lập; số listing không là năng lực nguồn cung toàn địa bàn.
+
+Các đầu ra tự sinh từ src/story.py thông qua src/kpi.py:
+
+- kpi_story_candidates.csv: sàng lọc đầy đủ tám phần outer, giá chỉ snapshot cuối.
+- kpi_story_groups.csv: nhóm đối chứng, n hợp lệ, giá, occupancy, value/IQR, cleanliness, Superhost.
+- kpi_story_locations.csv: listing_id, tọa độ và nhóm để vẽ bản đồ; giữ phân vùng giảng viên cấp.
+- kpi_story_occupancy.csv: bốn snapshot × ba nhóm, không có chuỗi thời gian giá.
+- kpi_story_llm_aspects.csv và kpi_story_llm_coverage.csv: tử số/mẫu số, sentiment và độ phủ listing.
+- kpi_story_city_cost.csv: số review toàn nguồn mốc cuối, SHA-256 file gzip, đơn giá ghi nhận và chi phí ngoại suy tuyến tính. Không cộng bốn snapshot vì reviews lặp lại; không phải hóa đơn thực tế.
+
+Bốn hình mới trong figures/: spatial/story_groups_map.png, spatial/story_price_occupancy.png,
+temporal/story_occupancy.png, llm/story_aspects.png. src/story_viz.py đọc các CSV để sinh hình. Báo cáo được biên soạn riêng bằng Word và xuất PDF thủ công vào reports/report.pdf; pipeline không tạo hay ghi đè PDF.
+Các hình và bảng bắt buộc kiểm tra trong tests/test_story.py và tests/test_pipeline_outputs.py.
