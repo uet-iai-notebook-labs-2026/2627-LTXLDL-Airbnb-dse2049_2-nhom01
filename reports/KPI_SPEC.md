@@ -67,5 +67,5 @@ Các đầu ra tự sinh từ src/story.py thông qua src/kpi.py:
 - kpi_story_city_cost.csv: số review toàn nguồn mốc cuối, SHA-256 file gzip, đơn giá ghi nhận và chi phí ngoại suy tuyến tính. Không cộng bốn snapshot vì reviews lặp lại; không phải hóa đơn thực tế.
 
 Bốn hình mới trong figures/: spatial/story_groups_map.png, spatial/story_price_occupancy.png,
-temporal/story_occupancy.png, llm/story_aspects.png. src/story_viz.py đọc các CSV để sinh hình. Báo cáo được soạn riêng bằng LaTeX/Overleaf và xuất thủ công vào reports/report.pdf; pipeline không tạo hay ghi đè PDF.
+temporal/story_occupancy.png, llm/story_aspects.png. src/story_viz.py đọc các CSV để sinh hình. Báo cáo được biên soạn riêng bằng Word và xuất PDF thủ công vào reports/report.pdf; pipeline không tạo hay ghi đè PDF.
 Các hình và bảng bắt buộc kiểm tra trong tests/test_story.py và tests/test_pipeline_outputs.py.
