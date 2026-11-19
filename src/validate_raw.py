@@ -38,9 +38,8 @@ def _check_file(path, label):
         raise RawValidationError(f"{label}: file rỗng {path}")
 
 
-def _check_manifest(config, paths):
-    """Đối chiếu nguồn tải trong manifest với config Rome."""
-    path = paths.download_manifest_file
+def _load_manifest(path):
+    """Đọc manifest và trả về danh sách bản ghi file."""
     _check_file(path, "manifest")
 
     try:
@@ -51,6 +50,43 @@ def _check_manifest(config, paths):
 
     if not isinstance(manifest, dict):
         raise RawValidationError("manifest: nội dung phải là JSON object")
+    return manifest
+
+
+def _tim_ban_ghi(records, snapshot, resource, filename):
+    """Tìm đúng một bản ghi của snapshot/resource trong manifest."""
+    matching_record = None
+    for record in records:
+        if not isinstance(record, dict):
+            raise RawValidationError("manifest: bản ghi file không hợp lệ")
+        if record.get("snapshot") == snapshot and record.get("filename") == filename:
+            if matching_record is not None:
+                raise RawValidationError(f"manifest: bản ghi trùng {snapshot} {resource}")
+            matching_record = record
+
+    if matching_record is None:
+        raise RawValidationError(f"manifest: thiếu {snapshot} {resource}")
+    return matching_record
+
+
+def _kiem_tra_duong_dan_va_url(record, config, paths, snapshot, resource, raw_path):
+    """Đường dẫn lưu và URL tải trong bản ghi phải khớp config."""
+    # Manifest do Windows tạo có thể dùng dấu \ trong đường dẫn.
+    recorded_path = str(record.get("path", "")).replace("\\", "/")
+    expected_path = paths.relative_to_root(raw_path).as_posix()
+    expected_url_start = config["base_url"].rstrip("/") + "/" + snapshot + "/"
+    recorded_url = str(record.get("url", ""))
+
+    if recorded_path != expected_path or not recorded_url.startswith(expected_url_start):
+        raise RawValidationError(
+            f"manifest: đường dẫn hoặc URL sai cho {snapshot} {resource}"
+        )
+
+
+def _kiem_tra_manifest(config, paths):
+    """Đối chiếu nguồn tải trong manifest với config Rome."""
+    manifest = _load_manifest(paths.download_manifest_file)
+
     for field in ["city", "data_root"]:
         if manifest.get(field) != config[field]:
             raise RawValidationError(f"manifest: {field} không khớp config")
@@ -62,34 +98,53 @@ def _check_manifest(config, paths):
     for snapshot in config["snapshots"]:
         for resource in ["listings", "calendar", "reviews", "neighbourhoods"]:
             raw_path = paths.raw_snapshot_file(snapshot, resource)
-            matching_record = None
+            record = _tim_ban_ghi(records, snapshot, resource, raw_path.name)
+            _kiem_tra_duong_dan_va_url(record, config, paths, snapshot, resource, raw_path)
 
-            for record in records:
-                if not isinstance(record, dict):
-                    raise RawValidationError("manifest: bản ghi file không hợp lệ")
-                if (record.get("snapshot") == snapshot
-                        and record.get("filename") == raw_path.name):
-                    if matching_record is not None:
-                        raise RawValidationError(
-                            f"manifest: bản ghi trùng {snapshot} {resource}"
-                        )
-                    matching_record = record
 
-            if matching_record is None:
-                raise RawValidationError(f"manifest: thiếu {snapshot} {resource}")
+def _check_header(header, label, snapshot, resource, require_price):
+    """Header phải có, không trùng tên cột và đủ cột bắt buộc."""
+    if not header:
+        raise RawValidationError(f"{label}: thiếu CSV header")
+    if len(header) != len(set(header)):
+        raise RawValidationError(f"{label}: tên cột bị trùng")
 
-            # Manifest do Windows tạo có thể dùng dấu \ trong đường dẫn.
-            recorded_path = str(matching_record.get("path", "")).replace("\\", "/")
-            expected_path = paths.relative_to_root(raw_path).as_posix()
-            expected_url_start = config["base_url"].rstrip("/") + "/" + snapshot + "/"
-            recorded_url = str(matching_record.get("url", ""))
+    required_columns = list(REQUIRED_COLUMNS[resource])
+    if resource == "listings" and require_price:
+        required_columns.append("price")
+    for column in required_columns:
+        if column not in header:
+            raise RawValidationError(f"{label}: thiếu cột {column}")
 
-            if recorded_path != expected_path or not recorded_url.startswith(
-                expected_url_start
-            ):
+    # calendar.price là cột tùy chọn; thiếu cột này không loại dữ liệu.
+    if resource == "calendar" and "price" not in header:
+        LOGGER.info("[RAW] %s | calendar.price không có trong nguồn; hợp lệ", snapshot)
+
+
+def _kiem_tra_tung_dong(reader, header, label, resource):
+    """Mỗi dòng phải đủ số cột và ID là số nguyên; trả về số dòng dữ liệu."""
+    column_count = len(header)
+    id_positions = [(column, header.index(column)) for column in ID_COLUMNS[resource]]
+    row_count = 0
+
+    for row in reader:
+        if not row:
+            continue
+        row_count += 1
+        if len(row) != column_count:
+            raise RawValidationError(f"{label}: số cột sai ở dòng dữ liệu {row_count}")
+
+        for column, position in id_positions:
+            value = row[position]
+            if not value or not value.isascii() or not value.isdecimal():
                 raise RawValidationError(
-                    f"manifest: đường dẫn hoặc URL sai cho {snapshot} {resource}"
+                    f"{label}: ID không phải số nguyên ở dòng {row_count}, "
+                    f"cột {column}: {value!r}"
                 )
+
+    if row_count == 0:
+        raise RawValidationError(f"{label}: CSV không có dòng dữ liệu")
+    return row_count
 
 
 def _check_csv(path, snapshot, resource, *, require_price=False):
@@ -102,45 +157,8 @@ def _check_csv(path, snapshot, resource, *, require_price=False):
         with gzip.open(path, "rt", encoding="utf-8-sig", newline="") as file:
             reader = csv.reader(file, strict=True)
             header = next(reader, None)
-            if not header:
-                raise RawValidationError(f"{label}: thiếu CSV header")
-            if len(header) != len(set(header)):
-                raise RawValidationError(f"{label}: tên cột bị trùng")
-
-            required_columns = list(REQUIRED_COLUMNS[resource])
-            if resource == "listings" and require_price:
-                required_columns.append("price")
-            for column in required_columns:
-                if column not in header:
-                    raise RawValidationError(f"{label}: thiếu cột {column}")
-
-            # calendar.price là cột tùy chọn; thiếu cột này không loại dữ liệu.
-            if resource == "calendar" and "price" not in header:
-                LOGGER.info("[RAW] %s | calendar.price không có trong nguồn; hợp lệ", snapshot)
-
-            column_count = len(header)
-            id_positions = [(column, header.index(column)) for column in ID_COLUMNS[resource]]
-            row_count = 0
-            for row in reader:
-                if not row:
-                    continue
-                row_count += 1
-                if len(row) != column_count:
-                    raise RawValidationError(
-                        f"{label}: số cột sai ở dòng dữ liệu {row_count}"
-                    )
-
-                for column, position in id_positions:
-                    value = row[position]
-                    if not value or not value.isascii() or not value.isdecimal():
-                        raise RawValidationError(
-                            f"{label}: ID không phải số nguyên ở dòng {row_count}, "
-                            f"cột {column}: {value!r}"
-                        )
-
-            if row_count == 0:
-                raise RawValidationError(f"{label}: CSV không có dòng dữ liệu")
-            return row_count
+            _check_header(header, label, snapshot, resource, require_price)
+            return _kiem_tra_tung_dong(reader, header, label, resource)
 
     except RawValidationError:
         raise
@@ -182,7 +200,7 @@ def _check_geojson(path, snapshot):
 
 def run(config, paths):
     """Kiểm tra từng snapshot raw và trả về số dòng của mỗi file."""
-    _check_manifest(config, paths)
+    _kiem_tra_manifest(config, paths)
     summary = {}
     last_snapshot = max(config["snapshots"])
 

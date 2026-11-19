@@ -91,6 +91,7 @@ class RawSchemaTests(unittest.TestCase):
         )
 
     def test_valid_raw_files_return_row_counts(self) -> None:
+        """Dữ liệu raw hợp lệ: trả về đúng số dòng của từng file."""
         counts = run(self.config, self.paths)
         self.assertEqual(counts[SNAPSHOT]["listings"], 1)
         self.assertEqual(counts[SNAPSHOT]["calendar"], 1)
@@ -98,6 +99,7 @@ class RawSchemaTests(unittest.TestCase):
         self.assertEqual(counts[SNAPSHOT]["neighbourhoods"], 1)
 
     def test_earlier_listing_snapshot_can_omit_price_column(self) -> None:
+        """Mốc cũ được thiếu cột price; mốc cuối xác định theo ngày, không theo thứ tự config."""
         latest = "2026-06-20"
         self.paths.raw_snapshot_dir(latest).mkdir()
         for resource in ("listings", "calendar", "reviews", "neighbourhoods"):
@@ -114,6 +116,7 @@ class RawSchemaTests(unittest.TestCase):
         self.assertEqual(counts[latest]["listings"], 1)
 
     def test_latest_listing_snapshot_must_have_price_column(self) -> None:
+        """Mốc cuối thiếu cột price trong listings thì phải báo lỗi."""
         self._write_csv(self.paths.raw_listings_file(SNAPSHOT),
                         ["id", "room_type", "number_of_reviews", "latitude", "longitude"],
                         [["123", "Private room", "1", "41.89", "12.49"]])
@@ -121,6 +124,7 @@ class RawSchemaTests(unittest.TestCase):
             run(self.config, self.paths)
 
     def test_raw_log_identifies_source_counts_without_dumping_a_dictionary(self) -> None:
+        """Log có nhãn [RAW] và tên file, không in nguyên cả dict ra màn hình."""
         with self.assertLogs("src.validate_raw", level="INFO") as messages:
             run(self.config, self.paths)
         output = "\n".join(messages.output)
@@ -129,6 +133,7 @@ class RawSchemaTests(unittest.TestCase):
         self.assertNotIn("{", output)
 
     def test_short_and_long_csv_rows_are_rejected(self) -> None:
+        """Dòng thiếu cột hoặc thừa cột so với header đều bị từ chối."""
         for row in (["456", "123", "2025-09-16"],
                     ["456", "123", "2025-09-16", "Great", "extra"]):
             with self.subTest(row=row):
@@ -138,6 +143,7 @@ class RawSchemaTests(unittest.TestCase):
                     run(self.config, self.paths)
 
     def test_blank_lines_and_quoted_multiline_comments_are_read_correctly(self) -> None:
+        """Bỏ qua dòng trống; comment nhiều dòng trong ngoặc kép vẫn tính là 1 dòng."""
         path = self.paths.raw_reviews_file(SNAPSHOT)
         self._write_csv(path, ["id", "listing_id", "date", "comments"],
                         [["456", "123", "2025-09-16", 'Good, "quiet"\nGreat stay']])
@@ -146,6 +152,7 @@ class RawSchemaTests(unittest.TestCase):
         self.assertEqual(run(self.config, self.paths)[SNAPSHOT]["reviews"], 1)
 
     def test_empty_and_non_ascii_identifiers_are_rejected(self) -> None:
+        """ID rỗng hoặc là chữ số không phải ASCII (vd số Ả Rập) đều bị từ chối."""
         for review_id in ("", "\u0661\u0662\u0663"):
             with self.subTest(review_id=review_id):
                 self._write_csv(self.paths.raw_reviews_file(SNAPSHOT),
@@ -155,11 +162,13 @@ class RawSchemaTests(unittest.TestCase):
                     run(self.config, self.paths)
 
     def test_missing_file_names_snapshot_and_resource(self) -> None:
+        """Thiếu file thì message lỗi phải nêu rõ mốc và loại file."""
         self.paths.raw_calendar_file(SNAPSHOT).unlink()
         with self.assertRaisesRegex(RawValidationError, "2025-09-14.*calendar"):
             run(self.config, self.paths)
 
     def test_missing_required_column_is_rejected(self) -> None:
+        """Thiếu cột bắt buộc (ở đây là comments) thì báo lỗi."""
         self._write_csv(
             self.paths.raw_reviews_file(SNAPSHOT),
             ["id", "listing_id", "date"],
@@ -169,6 +178,7 @@ class RawSchemaTests(unittest.TestCase):
             run(self.config, self.paths)
 
     def test_calendar_without_price_is_valid_but_reported(self) -> None:
+        """Calendar thiếu cột price vẫn hợp lệ, chỉ ghi log INFO chứ không cảnh báo."""
         self._write_csv(
             self.paths.raw_calendar_file(SNAPSHOT),
             ["listing_id", "date", "available", "minimum_nights", "maximum_nights"],
@@ -181,6 +191,7 @@ class RawSchemaTests(unittest.TestCase):
         self.assertFalse(any("WARNING" in message for message in messages.output))
 
     def test_blank_listing_price_is_preserved_and_does_not_reject_raw(self) -> None:
+        """Ô price để trống là missing hợp lệ, không làm validate thất bại."""
         self._write_csv(
             self.paths.raw_listings_file(SNAPSHOT),
             ["id", "room_type", "price", "number_of_reviews", "latitude", "longitude"],
@@ -189,6 +200,7 @@ class RawSchemaTests(unittest.TestCase):
         self.assertEqual(run(self.config, self.paths)[SNAPSHOT]["listings"], 1)
 
     def test_float_form_identifier_is_rejected(self) -> None:
+        """ID dạng số thực như 123.0 bị từ chối (dấu hiệu ID đã bị ép kiểu float)."""
         self._write_csv(
             self.paths.raw_listings_file(SNAPSHOT),
             ["id", "room_type", "price", "number_of_reviews", "latitude", "longitude"],
@@ -198,11 +210,13 @@ class RawSchemaTests(unittest.TestCase):
             run(self.config, self.paths)
 
     def test_corrupt_gzip_is_rejected(self) -> None:
+        """File gzip hỏng được chuyển thành RawValidationError có tên file."""
         self.paths.raw_reviews_file(SNAPSHOT).write_bytes(b"not a gzip file")
         with self.assertRaisesRegex(RawValidationError, "reviews"):
             run(self.config, self.paths)
 
     def test_manifest_with_wrong_city_is_rejected(self) -> None:
+        """Manifest ghi sai thành phố so với config thì báo lỗi."""
         self._write_manifest(city="florence")
         with self.assertRaisesRegex(RawValidationError, "manifest.*city"):
             run(self.config, self.paths)

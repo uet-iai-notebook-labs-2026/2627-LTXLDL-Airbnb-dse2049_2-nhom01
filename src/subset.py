@@ -14,7 +14,7 @@ CALENDAR_COLUMNS = {
 }
 
 
-def _read_assignments(config, paths):
+def _doc_file_id_duoc_cap(config, paths):
     """Read the fixed ID files as text and verify their assigned sizes."""
     listings = pd.read_csv(
         paths.root / config["sampling"]["listing_ids_file"],
@@ -66,7 +66,7 @@ def _write_csv(frame, output_path):
         raise
 
 
-def _check_selected_ids(frame, column, allowed_ids, label):
+def _kiem_tra_bo_id(frame, column, allowed_ids, label):
     """Check the full ID set and duplicates, not just the number of rows."""
     actual_ids = set(frame[column])
     missing = sorted(allowed_ids - actual_ids)
@@ -80,7 +80,7 @@ def _check_selected_ids(frame, column, allowed_ids, label):
         )
 
 
-def _subset_listings(snapshot, paths, assigned):
+def _loc_listings(snapshot, paths, assigned):
     allowed_ids = set(assigned["listing_id"])
     pieces = []
     for chunk in pd.read_csv(
@@ -94,7 +94,7 @@ def _subset_listings(snapshot, paths, assigned):
             pieces.append(selected.copy())
 
     result = pd.concat(pieces, ignore_index=True) if pieces else pd.DataFrame(columns=["id"])
-    _check_selected_ids(result, "id", allowed_ids, f"{snapshot} listings")
+    _kiem_tra_bo_id(result, "id", allowed_ids, f"{snapshot} listings")
 
     result = result.rename(columns={"id": "listing_id"})
     area_by_id = assigned.set_index("listing_id")["analysis_area"]
@@ -104,7 +104,7 @@ def _subset_listings(snapshot, paths, assigned):
     LOGGER.info("[SUBSET] %s | listings: %s dòng", snapshot, f"{len(result):,}")
 
 
-def _subset_calendar(snapshot, paths, assigned, expected_rows):
+def _loc_calendar(snapshot, paths, assigned, expected_rows):
     """Filter the large calendar while keeping only one chunk in memory."""
     allowed_ids = set(assigned["listing_id"])
     output_path = paths.subset_calendar_file(snapshot)
@@ -141,7 +141,7 @@ def _subset_calendar(snapshot, paths, assigned, expected_rows):
     LOGGER.info("[SUBSET] %s | calendar: %s dòng", snapshot, f"{row_count:,}")
 
 
-def _subset_reviews(snapshot, paths, assigned):
+def _loc_reviews(snapshot, paths, assigned):
     """Filter one snapshot by review ID; never merge across snapshots."""
     allowed_ids = set(assigned["review_id"])
     pieces = []
@@ -156,7 +156,7 @@ def _subset_reviews(snapshot, paths, assigned):
             pieces.append(selected.copy())
 
     result = pd.concat(pieces, ignore_index=True) if pieces else pd.DataFrame(columns=["id"])
-    _check_selected_ids(result, "id", allowed_ids, f"{snapshot} reviews")
+    _kiem_tra_bo_id(result, "id", allowed_ids, f"{snapshot} reviews")
 
     by_id = assigned.set_index("review_id")
     expected_listing = result["id"].map(by_id["listing_id"])
@@ -178,19 +178,19 @@ def _subset_reviews(snapshot, paths, assigned):
 
 def run(config, paths):
     """Create listings, calendar and reviews separately for each configured snapshot."""
-    listings, reviews = _read_assignments(config, paths)
+    listings, reviews = _doc_file_id_duoc_cap(config, paths)
     paths.ensure_output_directories()
 
     for snapshot in config["snapshots"]:
-        _subset_listings(snapshot, paths, listings)
-        _subset_calendar(
+        _loc_listings(snapshot, paths, listings)
+        _loc_calendar(
             snapshot,
             paths,
             listings,
             config["sampling"]["calendar_rows_per_snapshot"],
         )
 
-        _subset_reviews(snapshot, paths, reviews)
+        _loc_reviews(snapshot, paths, reviews)
 
 
 def main():
