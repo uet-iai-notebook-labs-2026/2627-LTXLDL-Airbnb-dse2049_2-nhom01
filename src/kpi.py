@@ -257,6 +257,12 @@ def run(config, paths, *, allow_missing_llm=False, allow_partial_llm=False):
     artifacts = dict(summary=summary, by_snapshot=pd.DataFrame(by_snapshot), by_area=pd.DataFrame(by_area),
                      by_neighbourhood=pd.DataFrame(neighbourhoods),
                      calendar_month=pd.DataFrame(monthly), llm_sentiment=llm, llm_aspects=aspects)
+    if config.get('story'):
+        from src.story import build, city_cost
+        artifacts.update(build(config, paths))
+        artifacts['story_city_cost'] = city_cost(config, paths)
+        inputs.extend([paths.reports_dir / 'qa_report.csv', paths.reports_dir / 'llm_cost_estimate.csv',
+                       paths.reports_dir / 'llm_error_analysis.csv', paths.root / 'README.md'])
     paths.ensure_output_directories()
     for name, frame in artifacts.items():
         target = paths.kpi_file(name)
@@ -265,18 +271,19 @@ def run(config, paths, *, allow_missing_llm=False, allow_partial_llm=False):
         temp.replace(target)
     metadata = dict(status='complete' if llm_status == 'complete' else 'preview', llm_status=llm_status,
                     latest_snapshot=latest, snapshots=snapshots, currency=config['currency'],
-                    stakeholder='Proposed: Rome short-stay accommodation operator',
+                    stakeholder='Proposed: Rome tourism management and promotion authority',
                     price_policy='Latest snapshot only; exclude missing, nonpositive and QA-flagged outliers; no imputation',
                     calendar_policy='[snapshot, snapshot+365 days); valid dates/states only; unavailable is not occupied',
                     config=config,
                     python_version=platform.python_version(),
-                    packages={name: importlib.metadata.version(name) for name in ['pandas','numpy','matplotlib','reportlab','PyYAML']},
+                    packages={name: importlib.metadata.version(name) for name in ['pandas','numpy','matplotlib','PyYAML']},
                     outputs=[dict(path=paths.kpi_file(name).relative_to(paths.root).as_posix(),
                                   sha256=portable_sha256(paths.kpi_file(name))) for name in artifacts],
                     inputs=[dict(path=p.relative_to(paths.root).as_posix(), sha256=portable_sha256(p)) for p in inputs],
                     sources=[dict(path=p.relative_to(paths.root).as_posix(), sha256=portable_sha256(p))
-                             for p in [paths.root / 'src/kpi.py', paths.root / 'src/viz.py',
-                                       paths.root / 'src/utils/hashing.py', paths.root / 'run_reporting.py']
+                             for p in [paths.root / 'src/kpi.py', paths.root / 'src/viz.py', paths.root / 'src/qa.py',
+                                       paths.root / 'src/utils/hashing.py', paths.root / 'src/story.py',
+                                       paths.root / 'src/story_viz.py', paths.root / 'run_reporting.py']
                              if p.exists()])
     (paths.reports_dir / 'reporting_provenance.json').write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf-8'

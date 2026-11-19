@@ -228,6 +228,42 @@ class QaTests(unittest.TestCase):
 class QaEdgeCaseTests(unittest.TestCase):
     """Cases found in review: missing price column, negative price, text like "<3", dictionary."""
 
+    def test_calendar_boundary_matches_kpi_half_open_window(self):
+        from src.kpi import calendar_metrics
+        snapshot = SNAPSHOTS[0]
+        start = pd.Timestamp(snapshot)
+        frame = _calendar(snapshot)
+        frame['date'] = [(start + pd.Timedelta(days=day)).strftime('%Y-%m-%d') for day in [-1, 0, 364, 365]]
+        frame['available'] = ['t', 'f', 't', 'f']
+        frame['minimum_nights'] = '1'
+        report = []
+        processed = qa._qa_calendar(frame, snapshot, CONFIG, report, [])
+        self.assertEqual(processed.flag_date_outside_window.tolist(), [True, False, False, True])
+        measured, _ = calendar_metrics(processed.astype(str), snapshot)
+        self.assertEqual(measured['calendar_valid_days'], 2)
+        self.assertEqual(measured['calendar_excluded_days'], 2)
+        self.assertEqual(measured['unavailable_pct'], 50)
+        rule = next(r for r in report if r['rule_name'] == 'date_outside_window')
+        self.assertEqual((rule['metric_before'], rule['metric_after']), (4, 2))
+
+    def test_calendar_outlier_impact_is_explicitly_hypothetical(self):
+        from src.kpi import calendar_metrics
+        snapshot = SNAPSHOTS[0]
+        frame = _calendar(snapshot)
+        frame['date'] = pd.date_range(snapshot, periods=4).strftime('%Y-%m-%d')
+        frame['available'] = ['t', 'f', 't', 'f']
+        frame['minimum_nights'] = ['1', '1', '400', '1']
+        report = []
+        processed = qa._qa_calendar(frame, snapshot, CONFIG, report, [])
+        rule = next(r for r in report if r['rule_name'] == 'minnights_outlier')
+        self.assertIn('mô phỏng', rule['metric'])
+        self.assertIn('không phải chính sách lọc K07', rule['action'])
+        self.assertEqual(rule['metric_before'], .5)
+        self.assertAlmostEqual(rule['metric_after'], 1/3)
+        measured, _ = calendar_metrics(processed.astype(str), snapshot)
+        self.assertEqual(measured['calendar_valid_days'], 4)
+        self.assertEqual(measured['unavailable_pct'], 50)
+
     def run_qa(self, listings_by_snapshot):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

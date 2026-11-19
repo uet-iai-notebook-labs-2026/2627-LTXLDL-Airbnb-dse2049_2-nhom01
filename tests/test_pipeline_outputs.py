@@ -12,6 +12,25 @@ from src.utils.hashing import portable_sha256
 
 
 class OutputTests(unittest.TestCase):
+    def test_real_qa_calendar_window_agrees_with_kpi(self):
+        qa_report = pd.read_csv(PATHS.qa_report_file)
+        timeline = pd.read_csv(PATHS.kpi_file('by_snapshot'))
+        for row in timeline.itertuples():
+            frame = pd.read_csv(PATHS.processed_calendar_file(row.snapshot),
+                                usecols=['date', 'available', 'flag_date_outside_window'])
+            dates = pd.to_datetime(frame.date, errors='coerce')
+            start = pd.Timestamp(row.snapshot)
+            expected = dates.lt(start) | dates.ge(start + pd.Timedelta(days=365))
+            self.assertEqual(frame.flag_date_outside_window.tolist(), expected.tolist())
+            recorded = qa_report[(qa_report.snapshot == row.snapshot) &
+                                 (qa_report.table == 'calendar') & (qa_report.rule_name == 'date_outside_window')].iloc[0]
+            self.assertEqual(recorded.affected_rows, int(expected.sum()))
+            self.assertEqual(recorded.metric_after, int((dates.notna() & ~expected).sum()))
+            # Current real data have valid dates/states, so exclusions are exactly the window flags.
+            self.assertTrue(dates.notna().all())
+            self.assertTrue(frame.available.isin([True, False]).all())
+            self.assertEqual(row.calendar_excluded_days, int(expected.sum()))
+
     def test_llm_outputs_match_saved_predictions_and_assignment(self):
         from src.kpi import read_strings, llm_metrics
         from src.llm import load_cache
@@ -89,15 +108,40 @@ class OutputTests(unittest.TestCase):
             else:
                 self.assertTrue(all_rows.share_pct.isna().all())
 
-    def test_pdf_figures_and_input_hashes_exist(self):
-        self.assertTrue(PATHS.final_report_file.read_bytes().startswith(b'%PDF-'))
+    def test_figures_and_input_hashes_exist(self):
         figures = list(PATHS.figures_dir.glob('*/*.png'))
-        self.assertEqual(len(figures), 9)
+        required = ['spatial/area_grid.png', 'spatial/price_by_area.png',
+                    'spatial/missing_price_by_area.png', 'spatial/neighbourhood_supply.png',
+                    'temporal/calendar_month.png', 'temporal/unavailable.png', 'temporal/zero_reviews.png',
+                    'llm/sentiment.png', 'llm/negative_aspects.png']
+        provenance = json.loads((PATHS.reports_dir/'reporting_provenance.json').read_text(encoding='utf-8'))
+        if provenance['config'].get('story'):
+            required += ['spatial/story_groups_map.png', 'spatial/story_price_occupancy.png',
+                         'temporal/story_occupancy.png', 'llm/story_aspects.png']
+        for name in required:
+            self.assertTrue((PATHS.figures_dir/name).is_file(), name)
         for path in figures:
             self.assertTrue(path.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
         provenance = json.loads((PATHS.reports_dir/'reporting_provenance.json').read_text(encoding='utf-8'))
         for item in provenance['inputs'] + provenance['outputs'] + provenance['sources']:
             self.assertEqual(portable_sha256(PATHS.root/item['path']), item['sha256'])
+
+    def test_visualization_never_creates_or_overwrites_manual_report(self):
+        for manual_content in [None, b'manually authored report']:
+            with self.subTest(manual_content=manual_content), tempfile.TemporaryDirectory() as directory:
+                paths = ProjectPaths(Path(directory))
+                paths.reports_dir.mkdir(parents=True)
+                metadata = dict(config={}, inputs=[], outputs=[], sources=[], status='complete')
+                (paths.reports_dir / 'reporting_provenance.json').write_text(json.dumps(metadata), encoding='utf-8')
+                if manual_content is not None:
+                    paths.final_report_file.write_bytes(manual_content)
+                with patch.object(viz, 'make_plots') as plots:
+                    viz.run({}, paths)
+                    plots.assert_called_once()
+                if manual_content is None:
+                    self.assertFalse(paths.final_report_file.exists())
+                else:
+                    self.assertEqual(paths.final_report_file.read_bytes(), manual_content)
 
     def test_changed_input_stops_visualization_before_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:

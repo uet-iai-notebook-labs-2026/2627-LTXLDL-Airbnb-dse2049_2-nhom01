@@ -47,3 +47,8 @@ llm:
   cache_file: data/processed/llm_cache.jsonl
 
 seed: 42
+
+story:
+  central_neighbourhood: "I Centro Storico"
+  candidate_area: "A03"
+  comparison_areas: ["A04", "A08"]

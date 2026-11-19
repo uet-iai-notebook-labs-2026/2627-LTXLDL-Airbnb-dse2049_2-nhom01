@@ -9,7 +9,7 @@
     "2026-06-20"
   ],
   "currency": "EUR",
-  "stakeholder": "Proposed: Rome short-stay accommodation operator",
+  "stakeholder": "Proposed: Rome tourism management and promotion authority",
   "price_policy": "Latest snapshot only; exclude missing, nonpositive and QA-flagged outliers; no imputation",
   "calendar_policy": "[snapshot, snapshot+365 days); valid dates/states only; unavailable is not occupied",
   "config": {
@@ -62,14 +62,21 @@
       "sample_size": 1000,
       "cache_file": "data/processed/llm_cache.jsonl"
     },
-    "seed": 42
+    "seed": 42,
+    "story": {
+      "central_neighbourhood": "I Centro Storico",
+      "candidate_area": "A03",
+      "comparison_areas": [
+        "A04",
+        "A08"
+      ]
+    }
   },
   "python_version": "3.13.7",
   "packages": {
     "pandas": "2.2.3",
     "numpy": "2.3.5",
     "matplotlib": "3.10.8",
-    "reportlab": "4.4.9",
     "PyYAML": "6.0.3"
   },
   "outputs": [
@@ -100,6 +107,34 @@
     {
       "path": "data/processed/kpi_llm_aspects.csv",
       "sha256": "aa9fc9edcced4ae12b049177cd9ff7b9334eef175e27182748c01d584fed26d2"
+    },
+    {
+      "path": "data/processed/kpi_story_locations.csv",
+      "sha256": "a92fd716f53cafcfb740020be1a2c1e3de622b5a84b0ceee2460974e7865c965"
+    },
+    {
+      "path": "data/processed/kpi_story_groups.csv",
+      "sha256": "af662f8b29249127264d7b7b25fbe48d8f586a967adcf588038507ef4928abd9"
+    },
+    {
+      "path": "data/processed/kpi_story_candidates.csv",
+      "sha256": "eaccd3b237f6855fa90fa18a622683b13fa36d93dd18adb797ab3a857803db40"
+    },
+    {
+      "path": "data/processed/kpi_story_occupancy.csv",
+      "sha256": "69c03ce8c9fbfc3d7aceb8bebd9685957b6264a36c68d7c0d202f605b64c213e"
+    },
+    {
+      "path": "data/processed/kpi_story_llm_aspects.csv",
+      "sha256": "a7264d1fd56b92ca2fafaa6e217c53ddeee64860523bc35752082dd4ba7cc52a"
+    },
+    {
+      "path": "data/processed/kpi_story_llm_coverage.csv",
+      "sha256": "2823366fbe07cdd48d6acc06fe60ea3d327b61a2f4290fddea56322d414a44a5"
+    },
+    {
+      "path": "data/processed/kpi_story_city_cost.csv",
+      "sha256": "6a838c65aef8a3e4e6d7f327a88e443b431190c1ad0f6577d6ef8813348f2880"
     }
   ],
   "inputs": [
@@ -129,57 +164,85 @@
     },
     {
       "path": "data/processed/listings_2025-09-14.csv.gz",
-      "sha256": "3de7e84042f081c2d82883ac4219cf6b77ccd24484316428bf8b4dd4558866d4"
+      "sha256": "8ba55cc2bd76d64fed18a081940b4ea4b0593aa777b91c68ff2c4a1b4a6e69a6"
     },
     {
       "path": "data/processed/calendar_2025-09-14.csv.gz",
-      "sha256": "425dabc0b708f30b32b485c7d337db9afc8480de8ddde6839ecb2857a6115902"
+      "sha256": "96cf6f2d1836ae1f807f5ed520d5e873f7a4fa3c69208e986430686c23698a36"
     },
     {
       "path": "data/processed/listings_2025-12-16.csv.gz",
-      "sha256": "f4c86bc136e0640f0ed8ac3cdb919f3d09c1a088fe050540c4dcf814b7929c4e"
+      "sha256": "7884e81c8e3d4a3aceea9b6f62717457af108746130be5704f26ee704898842b"
     },
     {
       "path": "data/processed/calendar_2025-12-16.csv.gz",
-      "sha256": "5f954e6d66c5780327a6b1b0c1d8cc592da5228744fb2914aac757d18ce19fb4"
+      "sha256": "31a8a9c25247fe08ac44ef8202a575a0a960e5d91f18b733e2bce97a81b839c7"
     },
     {
       "path": "data/processed/listings_2026-03-24.csv.gz",
-      "sha256": "dc2936657a8722b12597389e859fa7646510c3eee20b345fadf3ddb6c6a338ce"
+      "sha256": "14c833a2d50d2e4d21f4daa9dd5c5c49871594a56318805d212942051bca102a"
     },
     {
       "path": "data/processed/calendar_2026-03-24.csv.gz",
-      "sha256": "d97b77933d348dad74d7f1187d4763d4a082723891490d7a4db28634158f4006"
+      "sha256": "7e04bc92a8b335a57ce95bc4d097bcfd610c27346ae2ba61a15e8cd86aea6bef"
     },
     {
       "path": "data/processed/listings_2026-06-20.csv.gz",
-      "sha256": "9a9bd4fdc4ba8fbd039b50fc40fae95270e95b41aef970214f80220383765fc5"
+      "sha256": "69c52ba0bc31904caef77e4c2bb2a5608b6b24060e4b073e81b6832bb8336623"
     },
     {
       "path": "data/processed/calendar_2026-06-20.csv.gz",
-      "sha256": "2144104dfe0c917c5586fda1e9050222c2246368124f475783436f3581a9f3fa"
+      "sha256": "e0f1386f5f22c43586fdbb794f97e3a9557448b115613408efa69fde0ebe1e84"
     },
     {
       "path": "data/processed/llm_predictions.csv",
       "sha256": "48498b8e8f43b1726d66afefdb7b735daea72020ed4e0ff733f6de23d49504fa"
+    },
+    {
+      "path": "reports/qa_report.csv",
+      "sha256": "82910e57486576299cc09fcc1ce966d0090c26134b11ff1c4d96a3cfea327bb2"
+    },
+    {
+      "path": "reports/llm_cost_estimate.csv",
+      "sha256": "e329f221ea43feed1bd0e383416dc019283e445eaf85509214b37cd5caef7399"
+    },
+    {
+      "path": "reports/llm_error_analysis.csv",
+      "sha256": "f288505f5e4f46d614b777ce26894784f63c4ce7d7c20afeca22f4379538aa75"
+    },
+    {
+      "path": "README.md",
+      "sha256": "43ea91a5d74de7292ff36c705cf544a2fb1479a0aa40e2a99a3b4d624ed7709e"
     }
   ],
   "sources": [
     {
       "path": "src/kpi.py",
-      "sha256": "1ee4fd077980f952404a947f3a82abb406b5d6edea161bd786d156f7252dc03a"
+      "sha256": "8920ed216c1a102e8576fc7b482059de2a341bff99e3894778c4d61b4b87cd6d"
     },
     {
       "path": "src/viz.py",
-      "sha256": "af9dd1c80d90f1137da3184c7fc718c4b7952577e0900fafdb76c8e437a791bc"
+      "sha256": "2e1961bd2ecdba645722bbfd4f7f3755def2e1e340e6859bb3b08b3d338c1506"
+    },
+    {
+      "path": "src/qa.py",
+      "sha256": "548a76de2af88488a2f6b492944ca05c13e83b5e3b2dda2ebb3aa228d6e318bb"
     },
     {
       "path": "src/utils/hashing.py",
       "sha256": "9347beac85649b68c9a566cac4be5f29396f41490a9df7dea352fa1b7f490b85"
     },
     {
+      "path": "src/story.py",
+      "sha256": "f4c23a7fa128bf547f3359692402ba56fb1cf5e750f4fcf233af076e3dd70bd7"
+    },
+    {
+      "path": "src/story_viz.py",
+      "sha256": "b5d5f32a66d1feb940918760b2cea867375ed468a77ca91e23232fc63c8ac4d7"
+    },
+    {
       "path": "run_reporting.py",
-      "sha256": "39281cddec11369031437668b5abf9c9ae3cc87a881f0d047b81ffec0b841d47"
+      "sha256": "454bd8ed275294c5c15229e353bc132242cfc255fda1764576c301d63a0bc261"
     }
   ]
 }

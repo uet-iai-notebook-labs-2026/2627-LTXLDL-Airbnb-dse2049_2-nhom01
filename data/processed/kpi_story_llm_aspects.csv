@@ -1,0 +1,55 @@
+﻿story_group,polarity,aspect,mention_count,review_count,mention_pct
+A03_outer,positive,location,58,91,63.73626373626374
+A03_outer,positive,cleanliness,32,91,35.16483516483517
+A03_outer,positive,host,69,91,75.82417582417582
+A03_outer,positive,check_in,16,91,17.582417582417584
+A03_outer,positive,comfort,23,91,25.274725274725274
+A03_outer,positive,amenities,20,91,21.978021978021978
+A03_outer,positive,noise,6,91,6.593406593406593
+A03_outer,positive,value,5,91,5.4945054945054945
+A03_outer,positive,space,16,91,17.582417582417584
+A03_outer,negative,location,3,91,3.2967032967032965
+A03_outer,negative,cleanliness,3,91,3.2967032967032965
+A03_outer,negative,host,0,91,0.0
+A03_outer,negative,check_in,2,91,2.197802197802198
+A03_outer,negative,comfort,1,91,1.098901098901099
+A03_outer,negative,amenities,3,91,3.2967032967032965
+A03_outer,negative,noise,5,91,5.4945054945054945
+A03_outer,negative,value,0,91,0.0
+A03_outer,negative,space,2,91,2.197802197802198
+Centro Storico,positive,location,637,736,86.54891304347827
+Centro Storico,positive,cleanliness,239,736,32.47282608695652
+Centro Storico,positive,host,497,736,67.52717391304348
+Centro Storico,positive,check_in,135,736,18.342391304347824
+Centro Storico,positive,comfort,188,736,25.543478260869566
+Centro Storico,positive,amenities,194,736,26.358695652173914
+Centro Storico,positive,noise,82,736,11.141304347826088
+Centro Storico,positive,value,24,736,3.260869565217391
+Centro Storico,positive,space,160,736,21.73913043478261
+Centro Storico,negative,location,5,736,0.6793478260869565
+Centro Storico,negative,cleanliness,10,736,1.358695652173913
+Centro Storico,negative,host,4,736,0.5434782608695652
+Centro Storico,negative,check_in,6,736,0.8152173913043478
+Centro Storico,negative,comfort,43,736,5.842391304347826
+Centro Storico,negative,amenities,39,736,5.298913043478261
+Centro Storico,negative,noise,31,736,4.211956521739131
+Centro Storico,negative,value,4,736,0.5434782608695652
+Centro Storico,negative,space,14,736,1.9021739130434783
+Other_outer,positive,location,115,173,66.47398843930635
+Other_outer,positive,cleanliness,60,173,34.68208092485549
+Other_outer,positive,host,119,173,68.78612716763006
+Other_outer,positive,check_in,22,173,12.716763005780347
+Other_outer,positive,comfort,33,173,19.07514450867052
+Other_outer,positive,amenities,67,173,38.72832369942196
+Other_outer,positive,noise,18,173,10.404624277456648
+Other_outer,positive,value,3,173,1.7341040462427746
+Other_outer,positive,space,40,173,23.121387283236995
+Other_outer,negative,location,11,173,6.358381502890174
+Other_outer,negative,cleanliness,3,173,1.7341040462427746
+Other_outer,negative,host,2,173,1.1560693641618498
+Other_outer,negative,check_in,1,173,0.5780346820809249
+Other_outer,negative,comfort,6,173,3.468208092485549
+Other_outer,negative,amenities,10,173,5.780346820809249
+Other_outer,negative,noise,7,173,4.046242774566474
+Other_outer,negative,value,3,173,1.7341040462427746
+Other_outer,negative,space,0,173,0.0

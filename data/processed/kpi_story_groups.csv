@@ -1,0 +1,4 @@
+﻿snapshot,story_group,listing_count,occupancy_valid_count,estimated_occupancy_pct,value_valid_count,value_median,value_q1,value_q3,cleanliness_median,superhost_known_count,superhost_pct,price_valid_count,price_median_eur,entire_home_price_valid_count,entire_home_price_median_eur,price_per_accommodate_median_eur
+2026-06-20,A03_outer,121,121,28.850900033963544,118,4.82,4.67,4.8975,4.92,121,55.371900826446286,120,133.815,98,144.14499999999998,39.1
+2026-06-20,Centro Storico,517,517,33.543361331178296,502,4.74,4.6225000000000005,4.85,4.83,517,55.89941972920697,508,213.0,444,223.66500000000002,55.64583333333333
+2026-06-20,Other_outer,362,362,22.9796412623931,355,4.77,4.64,4.88,4.88,362,50.27624309392266,351,146.33,315,149.0,39.94

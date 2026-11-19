@@ -1,0 +1,2 @@
+﻿snapshot,raw_path,raw_sha256,raw_bytes,city_review_count,sample_review_count,sample_cost_usd,projected_city_cost_usd,basis
+2026-06-20,data/raw/snapshots/2026-06-20/reviews.csv.gz,d4fadca232641305cbbc2cadb5b554408ff6c883bfa951848efebe2f67f45c50,342660347,2477671,1000,0.252563,625.768020773,"Recorded token prices; linear per-review estimate, excludes retries and text-length shift"
