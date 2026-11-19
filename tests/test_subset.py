@@ -86,6 +86,7 @@ class SubsetTests(unittest.TestCase):
             }).to_csv(self.paths.raw_reviews_file(snapshot), index=False, compression="gzip")
 
     def test_run_preserves_each_snapshot_and_exact_string_ids(self) -> None:
+        """Lọc đúng ID được cấp ở từng mốc, giữ ID dạng chuỗi (kể cả số rất lớn và số 0 ở đầu)."""
         with patch.object(subset, "CHUNK_SIZE", 2):
             subset.run(self.config, self.paths)
 
@@ -125,6 +126,7 @@ class SubsetTests(unittest.TestCase):
         self.assertEqual(len(list(self.paths.subset_dir.glob("*.csv.gz"))), 6)
 
     def test_id_file_paths_follow_config_instead_of_default_paths(self) -> None:
+        """Đường dẫn file ID lấy theo config, không cố định trong code."""
         custom_dir = self.paths.root / "custom assignments"
         custom_dir.mkdir()
         self.paths.listing_ids_file.replace(custom_dir / "assigned_listings.csv")
@@ -140,6 +142,7 @@ class SubsetTests(unittest.TestCase):
             self.assertEqual(set(reviews["review_id"]), set(REVIEW_IDS))
 
     def test_module_command_validates_raw_and_creates_twelve_snapshot_files(self) -> None:
+        """Lệnh `python -m src.subset` chạy validate rồi lọc, tạo đủ 12 file (4 mốc x 3 loại)."""
         project_root = Path(__file__).resolve().parents[1]
         shutil.copytree(project_root / "src", self.paths.root / "src",
                         ignore=shutil.ignore_patterns("__pycache__"))
@@ -202,6 +205,7 @@ class SubsetTests(unittest.TestCase):
             self.assertEqual(set(data["snapshot"]), {snapshot})
 
     def test_calendar_reads_selected_columns_in_chunks(self) -> None:
+        """Calendar được đọc theo chunk, chỉ lấy các cột cần và giữ kiểu chuỗi."""
         # Wrap the real reader: still read actual files and check actual output.
         real_read_csv = pd.read_csv
         with patch.object(subset.pd, "read_csv", wraps=real_read_csv) as reader:
@@ -217,6 +221,7 @@ class SubsetTests(unittest.TestCase):
             self.assertIs(call.kwargs["dtype"], str)
 
     def test_missing_review_in_one_snapshot_is_not_filled_from_another(self) -> None:
+        """Review thiếu ở một mốc thì báo lỗi, không lấy bù từ mốc khác."""
         path = self.paths.raw_reviews_file(SNAPSHOTS[0])
         data = pd.read_csv(path, dtype=str, keep_default_na=False)
         data[data["id"] != REVIEW_IDS[1]].to_csv(path, index=False, compression="gzip")
@@ -227,6 +232,7 @@ class SubsetTests(unittest.TestCase):
         self.assertFalse(self.paths.subset_reviews_file(SNAPSHOTS[0]).exists())
 
     def test_duplicate_review_in_one_snapshot_is_rejected_even_with_conflicting_text(self) -> None:
+        """Review trùng ID trong cùng mốc bị từ chối, dù nội dung giống hay khác nhau."""
         path = self.paths.raw_reviews_file(SNAPSHOTS[0])
         original = pd.read_csv(path, dtype=str, keep_default_na=False)
         for comment in ("old", "conflicting"):
@@ -241,6 +247,7 @@ class SubsetTests(unittest.TestCase):
                 self.assertFalse(self.paths.subset_reviews_file(SNAPSHOTS[0]).exists())
 
     def test_same_row_count_cannot_hide_a_missing_review(self) -> None:
+        """Đủ số dòng nhưng có 1 review trùng thay cho 1 review thiếu thì vẫn bắt được."""
         path = self.paths.raw_reviews_file(SNAPSHOTS[0])
         original = pd.read_csv(path, dtype=str, keep_default_na=False)
         pd.concat([original.iloc[[0]], original.iloc[[0]]]).to_csv(
@@ -252,6 +259,7 @@ class SubsetTests(unittest.TestCase):
         self.assertIn(REVIEW_IDS[1], str(error.exception))
 
     def test_legacy_common_review_file_is_not_read_or_overwritten(self) -> None:
+        """File reviews.csv.gz gộp kiểu cũ không bị đọc hay ghi đè; review ghi riêng theo mốc."""
         self.paths.subset_dir.mkdir(parents=True)
         legacy = self.paths.subset_dir / "reviews.csv.gz"
         legacy.write_bytes(b"legacy artifact: do not read or overwrite")
@@ -261,14 +269,16 @@ class SubsetTests(unittest.TestCase):
             self.assertTrue(self.paths.subset_reviews_file(snapshot).is_file())
 
     def test_selected_review_set_reports_outside_and_missing_ids_despite_equal_count(self) -> None:
+        """_kiem_tra_bo_id nêu cả ID thiếu lẫn ID ngoài danh sách dù số lượng bằng nhau."""
         data = pd.DataFrame({"review_id": [REVIEW_IDS[0], "999"]})
         with self.assertRaises(ValueError) as error:
-            subset._check_selected_ids(data, "review_id", set(REVIEW_IDS), f"{SNAPSHOTS[0]} reviews")
+            subset._kiem_tra_bo_id(data, "review_id", set(REVIEW_IDS), f"{SNAPSHOTS[0]} reviews")
         self.assertIn(SNAPSHOTS[0], str(error.exception))
         self.assertIn(REVIEW_IDS[1], str(error.exception))
         self.assertIn("999", str(error.exception))
 
     def test_missing_assigned_listing_stops_subset(self) -> None:
+        """Raw thiếu một listing được cấp thì dừng lọc và báo lỗi."""
         pd.DataFrame({"id": [LISTING_IDS[0], "3"]}).to_csv(
             self.paths.raw_listings_file(SNAPSHOTS[0]), index=False, compression="gzip"
         )
@@ -276,6 +286,7 @@ class SubsetTests(unittest.TestCase):
             subset.run(self.config, self.paths)
 
     def test_review_linked_to_wrong_listing_is_rejected(self) -> None:
+        """Review gắn với listing_id khác file được cấp thì báo lỗi."""
         pd.DataFrame({
             "id": REVIEW_IDS,
             "listing_id": [LISTING_IDS[1], LISTING_IDS[0]],

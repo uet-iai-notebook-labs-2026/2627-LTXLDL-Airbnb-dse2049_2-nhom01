@@ -27,6 +27,7 @@ class ExpectedCountsTests(unittest.TestCase):
         )
 
     def test_instructor_id_files_and_flags(self) -> None:
+        """File ID giảng viên cấp: 1.000 listing, 5.000 review, đúng số cờ LLM/nhãn tay và 8 khu vực."""
         listing_ids = self.listing_ids
         review_ids = self.review_ids
         self.assertEqual(len(listing_ids), 1000)
@@ -43,6 +44,7 @@ class ExpectedCountsTests(unittest.TestCase):
         self.assertTrue(area_counts.between(120, 130).all())
 
     def test_listing_outputs_match_assigned_ids_and_expected_counts(self) -> None:
+        """Listings đầu ra khớp ID được cấp, số loại phòng, số listing 0 review và missing price."""
         checks = self.config["expected_checks"]
         expected_ids = set(self.listing_ids["listing_id"])
         area_by_id = self.listing_ids.set_index("listing_id")["analysis_area"]
@@ -74,6 +76,7 @@ class ExpectedCountsTests(unittest.TestCase):
                     )
 
     def test_calendar_outputs_use_only_assigned_listings(self) -> None:
+        """Calendar đầu ra chỉ chứa listing được cấp, không có cột price, đủ 365.000 dòng mỗi mốc."""
         expected_ids = set(self.listing_ids["listing_id"])
         expected_rows = self.config["sampling"]["calendar_rows_per_snapshot"]
         for snapshot in self.config["snapshots"]:
@@ -92,6 +95,7 @@ class ExpectedCountsTests(unittest.TestCase):
                 self.assertEqual(row_count, expected_rows)
 
     def test_each_snapshot_reviews_match_exact_assigned_ids_and_flags(self) -> None:
+        """Reviews mỗi mốc khớp đúng 5.000 ID được cấp, đúng listing_id và đúng cờ."""
         expected_listing = self.review_ids.set_index("review_id")["listing_id"]
         expected_flags = self.review_ids.set_index("review_id")[["Mẫu LLM", "Nhãn tay"]]
         for snapshot in self.config["snapshots"]:
